@@ -55,8 +55,6 @@ import { url as siteUrl } from "../i18n/ui";
 
 - **Set a cooldown on update pull requests.** Renovate's `minimumReleaseAge` and Dependabot's `cooldown` wait a few days after a release before proposing it, for the same reason as `min-release-age` in `.npmrc` (see [Security](#security)). Use the same number of days in both, or the bot proposes versions that npm then refuses to install.
 
-- **Turn on [Dependabot alerts](https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts).** GitHub warns you about known vulnerabilities in your dependencies as soon as they're published, without waiting for the next scheduled update. Alerts work alongside Renovate.
-
 ## Container images
 
 - **Use a Node image tag with an OS suffix.** A bare tag like `node:22` doesn't say which OS it runs on, and the default base changes when a new Debian release comes out, so system libraries and native modules can break without any change on your side. A suffix like `-bookworm`, `-trixie` or `-alpine` makes the OS visible and keeps it fixed until you change it on purpose.
