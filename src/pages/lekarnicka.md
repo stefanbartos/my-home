@@ -10,16 +10,16 @@ summary:
 
 # Moja outdoorová lekárnička
 
-Lekárnička nemusí byť veľká ani drahá. Dôležité je, aby obsahovala veci, ktoré naozaj použijem, a aby som sa k nim v strese rýchlo dostal. Postup pri poskytovaní pomoci je zhrnutý na stránke [Prvá pomoc](../prvni-pomoc/).
+Outdoorová lekárnička nemusí byť rozsiahla ani drahá. Podstatné je, aby obsahovala len vybavenie, ktoré viem v teréne skutočne použiť, a aby bolo uložené prehľadne, takže sa k nemu dostanem rýchlo aj v strese. Postup pri poskytovaní prvej pomoci je zhrnutý na stránke [Prvá pomoc](../prvni-pomoc/).
 
-## Čo v nej mám
+## Obsah lekárničky
 
-- **Rukavice** – uložené tak, aby vypadli hneď, ako lekárničku otvorím. Vtedy mi napadne ich použiť.
-- **Nožnice** – dostatočne silné, aby prestrihli oblečenie, obväzy, pásy aj hrubšiu látku, napríklad [NAR Trauma Shears](https://www.rescue-store.cz/nastroje/nar-trauma-shears-16cm/).
-- **Pinzeta** – na vyberanie drobných predmetov z rany.
-- **Turniket (škrtidlo)** – elastický gumový pás, napríklad [SWAT-T](https://www.rescue-store.cz/skrtidla/skrtidlo-swat-t/).
-- **Gáza** – na vyplnenie rany.
-- **Trojcípa šatka** – najlepšie bavlnená, má viacero využití.
-- **Náplasti** – rôzne veľkosti, podľa uváženia.
-- **Izotermická fólia** – na ochranu pred chladom.
-- **Lightstick** – svetlo v noci a označenie miesta.
+- **Jednorazové rukavice** – chránia zachraňujúceho aj zraneného pred kontaktom s telesnými tekutinami. Sú uložené navrchu, aby boli to prvé, čo po otvorení lekárničky uvidím.
+- **Trauma nožnice** – dostatočne pevné na prestrihnutie oblečenia, obväzov, popruhov aj hrubšieho materiálu, napríklad [NAR Trauma Shears](https://www.rescue-store.cz/nastroje/nar-trauma-shears-16cm/).
+- **Pinzeta** – na odstránenie drobných cudzích telies z rany.
+- **Turniket (škrtidlo)** – elastický gumový turniket na zastavenie masívneho krvácania z končatiny, napríklad [SWAT-T](https://www.rescue-store.cz/skrtidla/skrtidlo-swat-t/).
+- **Gáza** – na vyplnenie (tamponádu) rany.
+- **Trojcípa šatka** – ideálne bavlnená; slúži na znehybnenie končatiny, fixáciu obväzu alebo ako improvizovaný obväz.
+- **Náplasti** – v rôznych veľkostiach na ošetrenie drobných poranení.
+- **Izotermická fólia** – na prevenciu podchladenia zraneného.
+- **Chemické svetlo (lightstick)** – zdroj svetla v noci a označenie miesta zásahu.
