@@ -2,7 +2,7 @@
 layout: ../layouts/Default.astro
 title: Frontend Best Practices
 lang: en
-updated: 2026-11-20
+updated: 2026-11-28
 summary:
   sk: Čo nastaviť v každom frontend projekte – bezpečnosť a aktualizácie závislostí, CI a zdravie kódu.
   en: What to set up in every frontend project – dependency security and updates, CI and code health.
@@ -51,7 +51,7 @@ import { url as siteUrl } from "../i18n/ui";
 
 ## Dependency updates
 
-- **Automate dependency updates with [Renovate](https://docs.renovatebot.com/).** Updates you do by hand get put off until one is urgent, and then you're several major versions behind. Renovate opens a pull request for each update, so CI tests it and you review a small diff. Prefer it to Dependabot version updates: Renovate also updates the Node version in `.node-version` or `.nvmrc`, image digests in GitHub Actions and GitLab CI files (see [Container images](#container-images)), and the version comments next to actions pinned to commit SHAs. It also lists every pending update on a Dependency Dashboard issue. It runs on GitHub, GitLab and other platforms with the same config.
+- **Automate dependency updates with [Renovate](https://docs.renovatebot.com/).** Manual updates get put off until you're several major versions behind. Renovate opens a small pull request for each update, so CI tests it before you merge. Prefer it to Dependabot version updates: it also updates `.node-version`, image digests in CI files and SHA-pinned actions, and works on GitLab too.
 
   ```json
   {
@@ -68,9 +68,9 @@ import { url as siteUrl } from "../i18n/ui";
   }
   ```
 
-  `minimumReleaseAge` waits until a release is 7 days old, for the same reason as `min-release-age` in `.npmrc` (see [Security](#security)). Keep the two values the same. `internalChecksFilter: "strict"` stops Renovate from opening the pull request before then. Group packages that are released together, such as a framework and its plugins, so they're updated in one pull request. Run only one update bot: Dependabot version updates and Renovate together open duplicate pull requests.
+  `minimumReleaseAge` matches `min-release-age` in `.npmrc` (see [Security](#security)). Group packages released together, such as a framework and its plugins. Run only one update bot, or you get duplicate pull requests.
 
-- **Turn on Dependabot alerts.** In the repository, go to _Settings → Advanced Security_ and enable _Dependabot alerts_. GitHub then checks your lockfile against its advisory database and tells you when a dependency you use has a known vulnerability, without waiting for the next scheduled update. Alerts are separate from Dependabot version updates, so they work alongside Renovate. Renovate reads them and opens a fix pull request right away, outside its schedule. Where Dependabot alerts aren't available, for example on GitLab, set `"osvVulnerabilityAlerts": true` in the Renovate config to get the same from the [OSV](https://osv.dev/) database.
+- **Turn on Dependabot alerts** (_Settings → Advanced Security_). GitHub then warns you about known vulnerabilities in your lockfile right away, and Renovate opens a fix outside its schedule. On GitLab, set `"osvVulnerabilityAlerts": true` in the Renovate config instead.
 
 ## Container images
 
