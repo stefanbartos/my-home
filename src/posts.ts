@@ -1,5 +1,5 @@
 import type { Locale } from "./i18n/ui";
-import { url } from "./i18n/ui";
+import { localeFromPath, url } from "./i18n/ui";
 import { parseFrontmatterDate } from "./utils/date";
 
 interface PostFrontmatter {
@@ -8,6 +8,8 @@ interface PostFrontmatter {
     summary?: Partial<Record<Locale, string>>;
     /** Date of the last content edit, e.g. `updated: 2026-11-19` (YAML parses it as a Date). */
     updated?: Date | string;
+    /** Path of the same post in the other locale, e.g. `translation: /en/mala-fatra/`. */
+    translation?: string;
 }
 
 export interface Post {
@@ -16,21 +18,35 @@ export interface Post {
     lang: string;
     summary: Partial<Record<Locale, string>>;
     updated: Date;
+    /** Locale of the site chrome the post is published under. */
+    locale: Locale;
+    /** URL of the same post in the other locale, if it has a translation. */
+    translation?: string;
 }
 
-/** Every markdown page under src/pages is a post. */
-export function getPosts(): Post[] {
+/**
+ * Every markdown page under src/pages is a post. A post with a translation is
+ * listed only in its own locale, so each locale's home page shows one version.
+ */
+export function getPosts(locale: Locale): Post[] {
     const modules = import.meta.glob<{ frontmatter: PostFrontmatter }>("./pages/**/*.{md,mdx}", {
         eager: true,
     });
     return Object.entries(modules)
-        .map(([file, mod]) => ({
-            href: url(file.replace(/^\.\/pages/u, "").replace(/\.mdx?$/u, "/")),
-            title: mod.frontmatter.title,
-            lang: mod.frontmatter.lang ?? "sk",
-            summary: mod.frontmatter.summary ?? {},
-            updated: parseUpdated(file, mod.frontmatter.updated),
-        }))
+        .map(([file, mod]): Post => {
+            const href = url(file.replace(/^\.\/pages/u, "").replace(/\.mdx?$/u, "/"));
+            const { translation } = mod.frontmatter;
+            return {
+                href,
+                title: mod.frontmatter.title,
+                lang: mod.frontmatter.lang ?? "sk",
+                summary: mod.frontmatter.summary ?? {},
+                updated: parseUpdated(file, mod.frontmatter.updated),
+                locale: localeFromPath(href),
+                translation: translation === undefined ? undefined : url(translation),
+            };
+        })
+        .filter((post) => post.locale === locale || post.translation === undefined)
         .toSorted((a, b) => a.title.localeCompare(b.title));
 }
 

@@ -1,12 +1,17 @@
 const locales = ["sk", "en"] as const;
 export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = "sk";
+const defaultLocale: Locale = "sk";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/u, "");
 
 /** Absolute URL for a path inside the site, e.g. url("/sci/") → "/my-home/sci/". */
 export function url(path: string) {
     return `${base}${path}`;
+}
+
+/** Locale of the site chrome for a URL path: pages under `/en/` are English, the rest Slovak. */
+export function localeFromPath(path: string): Locale {
+    return path.startsWith(url("/en/")) ? "en" : defaultLocale;
 }
 
 /** Contact page URL for a locale. */
