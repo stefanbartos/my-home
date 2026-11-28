@@ -2,7 +2,7 @@
 layout: ../layouts/Default.astro
 title: Prvá pomoc
 lang: sk
-updated: 2026-11-12
+updated: 2026-11-28
 summary:
   sk: Čo patrí do outdoorovej lekárničky a ako postupovať, keď sa niečo pokazí.
   en: What goes into an outdoor first-aid kit and what to do when things go wrong.
@@ -11,6 +11,8 @@ summary:
 # Prvá pomoc (PP)
 
 ## Lekárnička – outdoor
+
+Podrobnejšie o tom, čo nosím a prečo, píšem v článku [Moja outdoorová lekárnička](../lekarnicka/).
 
 - rukavice – tak, aby vypadli, keď otvorím lekárničku, a napadlo mi ich použiť
 - nožnice – také, aby boli schopné prestrihnúť oblečenie, obväzy, pásy, ale aj hrubšiu látku. Napríklad
