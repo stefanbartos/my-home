@@ -8,9 +8,19 @@ summary:
   en: What I carry in my outdoor first-aid kit and why.
 ---
 
+import Button from "../components/ui/Button.astro";
+import { url as siteUrl } from "../i18n/ui";
+
 # Moja outdoorová lekárnička
 
-Outdoorová lekárnička nemusí byť rozsiahla ani drahá. Podstatné je, aby obsahovala len vybavenie, ktoré viem v teréne skutočne použiť, a aby bolo uložené prehľadne, takže sa k nemu dostanem rýchlo aj v strese. Postup pri poskytovaní prvej pomoci je zhrnutý na stránke [Prvá pomoc](../prvni-pomoc/).
+<Button
+  href={siteUrl("/lekarnicka-checklist.md")}
+  download
+  icon="download"
+  label="Stiahnuť checklist (.md)"
+/>
+
+Outdoorová lekárnička nemusí byť rozsiahla ani drahá. Podstatné je, aby obsahovala len vybavenie, ktoré viem v teréne skutočne použiť, a aby bolo uložené prehľadne, takže sa k nemu dostanem rýchlo aj v strese. Postup pri poskytovaní prvej pomoci je zhrnutý na stránke <a href={siteUrl("/prvni-pomoc/")}>Prvá pomoc</a>.
 
 ## Obsah lekárničky
 
