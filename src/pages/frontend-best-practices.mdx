@@ -51,26 +51,9 @@ import { url as siteUrl } from "../i18n/ui";
 
 ## Dependency updates
 
-- **Automate dependency updates with [Renovate](https://docs.renovatebot.com/).** Manual updates get put off until you're several major versions behind. Renovate opens a small pull request for each update, so CI tests it before you merge. Prefer it to Dependabot version updates: it also updates `.node-version`, image digests in CI files and SHA-pinned actions, and works on GitLab too.
+- **Automate dependency updates with [Renovate](https://docs.renovatebot.com/).** Manual updates get put off until you're several major versions behind. Renovate opens a small pull request for each update, so CI tests it before you merge. It also updates the Node version, image digests and pinned GitHub Actions, and works on GitHub and GitLab. Run only one update bot, or you get duplicate pull requests.
 
-  ```json
-  {
-    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-    "extends": ["config:recommended", "helpers:pinGitHubActionDigestsToSemver", "schedule:monthly"],
-    "minimumReleaseAge": "7 days",
-    "internalChecksFilter": "strict",
-    "packageRules": [
-      {
-        "groupName": "astro",
-        "matchPackageNames": ["astro", "@astrojs/**"]
-      }
-    ]
-  }
-  ```
-
-  `minimumReleaseAge` matches `min-release-age` in `.npmrc` (see [Security](#security)). Group packages released together, such as a framework and its plugins. Run only one update bot, or you get duplicate pull requests.
-
-- **Turn on Dependabot alerts** (_Settings → Advanced Security_). GitHub then warns you about known vulnerabilities in your lockfile right away, and Renovate opens a fix outside its schedule. On GitLab, set `"osvVulnerabilityAlerts": true` in the Renovate config instead.
+- **Turn on [Dependabot alerts](https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts).** GitHub warns you about known vulnerabilities in your dependencies as soon as they're published, without waiting for the next scheduled update. Alerts work alongside Renovate.
 
 ## Container images
 
