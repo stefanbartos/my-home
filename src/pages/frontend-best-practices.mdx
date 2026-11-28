@@ -53,6 +53,8 @@ import { url as siteUrl } from "../i18n/ui";
 
 - **Automate dependency updates with [Renovate](https://docs.renovatebot.com/).** Manual updates get put off until you're several major versions behind. Renovate opens a small pull request for each update, so CI tests it before you merge. It also updates the Node version, image digests and pinned GitHub Actions, and works on GitHub and GitLab. Run only one update bot, or you get duplicate pull requests.
 
+- **Set a cooldown on update pull requests.** Renovate's `minimumReleaseAge` and Dependabot's `cooldown` wait a few days after a release before proposing it, for the same reason as `min-release-age` in `.npmrc` (see [Security](#security)). Use the same number of days in both, or the bot proposes versions that npm then refuses to install.
+
 - **Turn on [Dependabot alerts](https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts).** GitHub warns you about known vulnerabilities in your dependencies as soon as they're published, without waiting for the next scheduled update. Alerts work alongside Renovate.
 
 ## Container images
