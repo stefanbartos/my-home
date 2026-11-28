@@ -22,7 +22,4 @@ Lekárnička nemusí byť veľká ani drahá. Dôležité je, aby obsahovala vec
 - **Trojcípa šatka** – najlepšie bavlnená, má viacero využití.
 - **Náplasti** – rôzne veľkosti, podľa uváženia.
 - **Izotermická fólia** – na ochranu pred chladom.
-
-## Čo sa môže hodiť
-
 - **Lightstick** – svetlo v noci a označenie miesta.
