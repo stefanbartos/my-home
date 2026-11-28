@@ -24,19 +24,20 @@ npm test             # Vitest unit tests for src/utils (runs in CI)
 
 ## Project layout
 
-| Path                        | What's there                                                     |
-| --------------------------- | ---------------------------------------------------------------- |
-| `src/pages/`                | One file per page (`.md`, or `.mdx` when a page uses components) |
-| `src/layouts/Default.astro` | Shared page layout                                               |
-| `src/components/`           | `Img` (optimized images) and `YouTube` (video embed)             |
-| `src/assets/images/`        | Source images, processed by Astro at build time                  |
-| `src/utils/`                | Helper functions, with their Vitest tests (`*.test.ts`)          |
-| `TASKS.md`                  | Improvement backlog                                              |
+| Path                        | What's there                                                          |
+| --------------------------- | --------------------------------------------------------------------- |
+| `src/pages/`                | One file per page (`.md`, or `.mdx` when a page uses components)      |
+| `src/layouts/Default.astro` | Shared page layout                                                    |
+| `src/components/`           | Layout parts and page bodies shared by the language routes            |
+| `src/components/ui/`        | Base UI components for pages: `Button`, `Img`, `YouTube`, `MapyEmbed` |
+| `src/assets/images/`        | Source images, processed by Astro at build time                       |
+| `src/utils/`                | Helper functions, with their Vitest tests (`*.test.ts`)               |
+| `TASKS.md`                  | Improvement backlog                                                   |
 
 To add an image to an `.mdx` page, import it and use the `Img` component with an `alt` description:
 
 ```mdx
-import Img from "../components/Img.astro";
+import Img from "../components/ui/Img.astro";
 import photo from "../assets/images/photo.jpg";
 
 <Img src={photo} alt="What the photo shows" width={800} />
