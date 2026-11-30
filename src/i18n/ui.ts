@@ -43,6 +43,7 @@ const ui = {
         "code.copy": "Kopírovať kód",
         "code.copied": "Skopírované",
         updated: "Naposledy upravené",
+        "og.imageAlt": "Štefan Bartoš – lezenie, jachting, motorky, outdoor a IT",
 
         "notFound.title": "Stránka sa nenašla",
         "notFound.text":
@@ -101,6 +102,7 @@ const ui = {
         "code.copy": "Copy code",
         "code.copied": "Copied",
         updated: "Last updated",
+        "og.imageAlt": "Štefan Bartoš – climbing, sailing, motorcycles, the outdoors and IT",
 
         "notFound.title": "Page not found",
         "notFound.text": "The link you followed is broken, or the page has been moved or removed.",
