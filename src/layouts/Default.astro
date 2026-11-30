@@ -9,6 +9,7 @@ import Toc from "../components/Toc.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import Lightbox from "../components/Lightbox.astro";
 import CodeCopy from "../components/CodeCopy.astro";
+import SocialMeta from "../components/SocialMeta.astro";
 import themeInit from "../scripts/theme-init.js?raw";
 import type { Locale } from "../i18n/ui";
 import { contactUrl, homeUrl, localeFromPath, url, useTranslations } from "../i18n/ui";
@@ -68,6 +69,14 @@ const currentPath = Astro.url.pathname;
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="description" content={description} />
+        <SocialMeta
+            title={pageTitle}
+            description={description}
+            lang={lang}
+            locale={locale}
+            updated={updated}
+            isPost={frontmatter !== undefined}
+        />
         <meta name="theme-color" content="#f8f7f4" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)" />
         {alternate && (
