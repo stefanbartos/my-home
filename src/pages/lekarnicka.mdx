@@ -2,13 +2,15 @@
 layout: ../layouts/Default.astro
 title: Moja outdoorová lekárnička
 lang: sk
-updated: 2026-11-28
+updated: 2026-12-01
 summary:
   sk: Čo nosím v outdoorovej lekárničke a prečo práve tieto veci.
   en: What I carry in my outdoor first-aid kit and why.
 ---
 
 import Button from "../components/ui/Button.astro";
+import Img from "../components/ui/Img.astro";
+import img_obsah from "../assets/images/lekarnicka-obsah.jpg";
 import { url as siteUrl } from "../i18n/ui";
 
 # Moja outdoorová lekárnička
@@ -23,6 +25,12 @@ import { url as siteUrl } from "../i18n/ui";
 Outdoorová lekárnička nemusí byť rozsiahla ani drahá. Podstatné je, aby obsahovala len vybavenie, ktoré viem v teréne skutočne použiť, a aby bolo uložené prehľadne, takže sa k nemu dostanem rýchlo aj v strese. Postup pri poskytovaní prvej pomoci je zhrnutý na stránke <a href={siteUrl("/prvni-pomoc/")}>Prvá pomoc</a>.
 
 ## Obsah lekárničky
+
+<Img
+  src={img_obsah}
+  alt="Otvorená červená lekárnička so sieťovými vreckami a jej obsah rozložený vedľa nej: turniket SWAT-T, čierne trauma nožnice Piranha, chemické svetlo, izotermická fólia, pinzeta, nitrilové rukavice, kompresná gáza, obväzy, náplasť a dezinfekčné obrúsky"
+  caption="Moja lekárnička a jej obsah"
+/>
 
 - **Jednorazové rukavice** – chránia zachraňujúceho aj zraneného pred kontaktom s telesnými tekutinami. Sú uložené navrchu, aby boli to prvé, čo po otvorení lekárničky uvidím.
 - **Trauma nožnice** – dostatočne pevné na prestrihnutie oblečenia, obväzov, popruhov aj hrubšieho materiálu, napríklad [Piranha Trauma](https://www.bexamed.cz/p/piranha-trauma-takticke-prevazove-nuzky-army#1158).
