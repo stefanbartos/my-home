@@ -44,7 +44,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/compiler-rs": "^0.5.3",
-    "@astrojs/sitemap": "^3.7.5",
+    "@astrojs/sitemap": "^3.7.6",
     "@axe-core/playwright": "^4.14.0",
     "@lhci/cli": "^0.16.1",
     "fallow": "^3.43.2",
