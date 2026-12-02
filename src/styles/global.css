@@ -62,12 +62,15 @@ body {
     line-height: 1.65;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    /* Guard against horizontal page scroll. Not on <main>: .prose narrows
+       <main> to the text column, and clipping there would cut off the
+       wide images that break out of it. */
+    overflow-x: clip;
 }
 
 main {
     flex: 1;
     width: 100%;
-    overflow-x: clip;
 }
 
 img,
