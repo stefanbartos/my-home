@@ -17,7 +17,8 @@
     "check:a11y": "node scripts/check-a11y.ts",
     "prepare": "lefthook install",
     "test": "vitest run",
-    "lighthouse": "rm -rf .lighthouseci && mkdir -p .lighthouseci/site && cp -R dist .lighthouseci/site/my-home && lhci autorun"
+    "lighthouse": "rm -rf .lighthouseci && mkdir -p .lighthouseci/site && cp -R dist .lighthouseci/site/my-home && lhci autorun",
+    "check:images": "node scripts/check-image-metadata.ts"
   },
   "repository": {
     "type": "git",
@@ -52,6 +53,7 @@
     "oxfmt": "^0.81.0",
     "oxlint": "^1.95.0",
     "playwright": "^1.65.1",
+    "sharp": "^0.35.5",
     "typescript": "^6.0.3",
     "vitest": "^5.1.1"
   },

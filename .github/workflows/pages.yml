@@ -55,6 +55,10 @@ jobs:
       - name: Type-check with astro check
         run: npm run check
 
+      # Warns about EXIF/XMP/IPTC metadata (e.g. GPS) in src/assets/images.
+      - name: Check image metadata
+        run: npm run check:images
+
       # Unit tests (Vitest) for the helper functions in src/utils.
       - name: Run unit tests
         run: npm test
