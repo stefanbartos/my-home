@@ -1,0 +1,41 @@
+---
+layout: ../layouts/Default.astro
+title: Via ferrata Laserer alpin pri Gosausee
+lang: sk
+updated: 2026-12-13
+summary:
+  sk: Via ferrata Laserer alpin nad brehom jazera Vorderer Gosausee v Rakúsku, prejdená v máji 2025.
+  en: The Laserer alpin via ferrata above the shore of Vorderer Gosausee in Austria, climbed in May 2025.
+---
+
+import Img from "../components/ui/Img.astro";
+import MapyEmbed from "../components/ui/MapyEmbed.astro";
+import img_pohlad_na_jazero from "../assets/images/ferrata-gosausee-pohlad-na-jazero.jpg";
+import img_traverz from "../assets/images/ferrata-gosausee-traverz.jpg";
+import img_skala_nad_jazerom from "../assets/images/ferrata-gosausee-skala-nad-jazerom.jpg";
+import img_stupanie from "../assets/images/ferrata-gosausee-stupanie.jpg";
+
+# Via ferrata Laserer alpin pri Gosausee
+
+<MapyEmbed url="https://mapy.com/s/lepapubura" title="Mapa: ferrata Laserer alpin pri Gosausee" />
+
+<Img
+  src={img_skala_nad_jazerom}
+  alt="Skalná stena s oceľovým lanom a stupačkami priamo nad hladinou jazera, v ktorej sa zrkadlia zalesnené svahy a oblaky"
+  caption="Vorderer Gosausee"
+/>
+
+<Img
+  src={img_stupanie}
+  alt="Lezkyňa s prilbou a batohom stúpa po stupačkách na lane istenej skalnej stene, pod ňou les a breh jazera"
+/>
+
+<Img
+  src={img_traverz}
+  alt="Dvaja lezci s prilbami traverzujú strmú skalnú stenu, istení na oceľovom lane"
+/>
+
+<Img
+  src={img_pohlad_na_jazero}
+  alt="Pohľad z ferraty kolmo nadol na chodník pozdĺž brehu a zelenú hladinu jazera, v ktorej sa zrkadlia hory"
+/>
