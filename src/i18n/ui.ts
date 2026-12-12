@@ -42,6 +42,9 @@ const ui = {
         "lightbox.next": "Ďalší obrázok",
         "code.copy": "Kopírovať kód",
         "code.copied": "Skopírované",
+        "panorama.hint":
+            "Rozhliadnite sa ťahaním myšou alebo prstom, prípadne šípkami (+ a − priblíženie).",
+        "panorama.fullscreen": "Celá obrazovka",
         updated: "Naposledy upravené",
 
         "notFound.title": "Stránka sa nenašla",
@@ -100,6 +103,9 @@ const ui = {
         "lightbox.next": "Next image",
         "code.copy": "Copy code",
         "code.copied": "Copied",
+        "panorama.hint":
+            "Look around by dragging with the mouse or a finger, or with the arrow keys (+ and − to zoom).",
+        "panorama.fullscreen": "Full screen",
         updated: "Last updated",
 
         "notFound.title": "Page not found",
