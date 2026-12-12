@@ -8,11 +8,11 @@
  * colours.
  *
  * For now this only warns: it prints a GitHub Actions warning annotation per
- * image and always exits 0.
+ * image, lists them in a table on the run's summary page and always exits 0.
  *
  * Usage: npm run check:images
  */
-import { readdir } from "node:fs/promises";
+import { appendFile, readdir } from "node:fs/promises";
 import sharp from "sharp";
 
 const DIR = "src/assets/images/";
@@ -43,3 +43,22 @@ for (const { file, kinds } of withMetadata) {
 process.stdout.write(
     `Checked ${files.length} images, ${withMetadata.length} with EXIF, XMP or IPTC metadata.\n`,
 );
+
+// In GitHub Actions, also list the images in a table on the run's summary page.
+const summary = process.env.GITHUB_STEP_SUMMARY;
+if (summary !== undefined && withMetadata.length > 0) {
+    const rows = withMetadata.map(({ file, kinds }) => `| \`${file}\` | ${kinds.join(", ")} |`);
+    await appendFile(
+        summary,
+        [
+            "### Image metadata",
+            "",
+            `${withMetadata.length} of ${files.length} images contain EXIF, XMP or IPTC metadata. Strip it as in the add-photos skill.`,
+            "",
+            "| Image | Metadata |",
+            "| --- | --- |",
+            ...rows,
+            "",
+        ].join("\n"),
+    );
+}
