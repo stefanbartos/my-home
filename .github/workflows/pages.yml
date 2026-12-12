@@ -55,6 +55,12 @@ jobs:
       - name: Type-check with astro check
         run: npm run check
 
+      # EXIF, XMP and IPTC metadata (device, date taken, GPS position) in the
+      # images in src/assets/images (scripts/check-image-metadata.ts). Only
+      # warns for now: each image gets a warning annotation on the run.
+      - name: Check image metadata
+        run: npm run check:images
+
       # Unit tests (Vitest) for the helper functions in src/utils.
       - name: Run unit tests
         run: npm test
