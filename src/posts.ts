@@ -12,7 +12,7 @@ interface PostFrontmatter {
     translation?: string;
 }
 
-export interface Post {
+interface Post {
     href: string;
     title: string;
     lang: string;
