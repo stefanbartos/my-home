@@ -1,0 +1,370 @@
+---
+/**
+ * Interactive 360° photo (equirectangular, 2:1) that can be looked around
+ * by dragging with the mouse or a finger, or with the arrow keys.
+ * Without JavaScript or WebGL the flat panorama is shown as a plain image.
+ */
+import { Picture, getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { localeFromPath, useTranslations } from "../../i18n/ui";
+
+interface Props {
+    /** An equirectangular 360° photo with a 2:1 aspect ratio. */
+    src: ImageMetadata;
+    /** Describe what the panorama shows. */
+    alt: string;
+    /** Optional visible caption shown below the viewer. */
+    caption?: string;
+}
+
+const { src, alt, caption } = Astro.props;
+const t = useTranslations(localeFromPath(Astro.url.pathname));
+
+// One texture for WebGL: 4096 px wide is sharp enough for a ~1000 px wide
+// view and fits the maximum texture size of practically every device.
+const texture = await getImage({
+    src,
+    width: Math.min(src.width, 4096),
+    format: "webp",
+    quality: 80,
+    layout: "none",
+});
+---
+
+<figure class="pano">
+    <div class="pano-stage" data-texture={texture.src}>
+        <Picture
+            src={src}
+            alt={alt}
+            width={960}
+            formats={["avif", "webp"]}
+            loading="lazy"
+            decoding="async"
+        />
+        <canvas class="pano-canvas" role="img" aria-label={alt} tabindex="0" hidden></canvas>
+        <button class="pano-fullscreen" type="button" title={t("panorama.fullscreen")} hidden>
+            <span class="visually-hidden">{t("panorama.fullscreen")}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path>
+            </svg>
+        </button>
+    </div>
+    <figcaption>
+        {caption && <span>{caption}</span>}
+        <span class="pano-hint" hidden>
+            {t("panorama.hint")}
+        </span>
+    </figcaption>
+</figure>
+
+<script>
+    const VERTEX = `
+        attribute vec2 position;
+        varying vec2 screen;
+        void main() {
+            screen = position;
+            gl_Position = vec4(position, 0.0, 1.0);
+        }`;
+
+    // For each pixel, cast a ray from the camera, turn it by pitch and yaw
+    // and look up its direction (longitude, latitude) in the equirectangular photo.
+    const FRAGMENT = `
+        precision highp float;
+        uniform sampler2D photo;
+        uniform float yaw;
+        uniform float pitch;
+        uniform vec2 scale;
+        varying vec2 screen;
+        const float PI = 3.141592653589793;
+        void main() {
+            vec3 ray = normalize(vec3(screen * scale, 1.0));
+            float y = ray.y * cos(pitch) + ray.z * sin(pitch);
+            float z = ray.z * cos(pitch) - ray.y * sin(pitch);
+            float x = ray.x * cos(yaw) + z * sin(yaw);
+            z = z * cos(yaw) - ray.x * sin(yaw);
+            float lon = atan(x, z);
+            float lat = asin(clamp(y, -1.0, 1.0));
+            gl_FragColor = texture2D(photo, vec2(lon / (2.0 * PI) + 0.5, 0.5 - lat / PI));
+        }`;
+
+    const DEG = Math.PI / 180;
+    const MAX_PITCH = 85 * DEG;
+    const MIN_FOV = 30 * DEG;
+    const MAX_FOV = 100 * DEG;
+    const KEY_STEP = 10 * DEG;
+
+    interface View {
+        yaw: number;
+        pitch: number;
+        fov: number;
+    }
+    type Look = (dYaw: number, dPitch: number, dFov?: number) => void;
+
+    const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+    function compile(gl: WebGLRenderingContext, type: number, source: string) {
+        const shader = gl.createShader(type);
+        if (!shader) {
+            return null;
+        }
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
+    }
+
+    function link(gl: WebGLRenderingContext) {
+        const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
+        const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
+        if (!vertex || !fragment) {
+            return null;
+        }
+        const program = gl.createProgram();
+        gl.attachShader(program, vertex);
+        gl.attachShader(program, fragment);
+        gl.linkProgram(program);
+        return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
+    }
+
+    /** Sets up WebGL to draw the photo; returns a function that draws one view. */
+    function createRenderer(canvas: HTMLCanvasElement, photo: HTMLImageElement) {
+        const gl = canvas.getContext("webgl");
+        if (!gl || gl.getParameter(gl.MAX_TEXTURE_SIZE) < photo.naturalWidth) {
+            return null;
+        }
+        const program = link(gl);
+        if (!program) {
+            return null;
+        }
+        gl.useProgram(program);
+
+        // Two triangles covering the whole canvas.
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        const quad = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
+        gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
+        const position = gl.getAttribLocation(program, "position");
+        gl.enableVertexAttribArray(position);
+        gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+        // No mipmaps: they would draw a visible seam where longitude wraps around.
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, photo);
+
+        const uYaw = gl.getUniformLocation(program, "yaw");
+        const uPitch = gl.getUniformLocation(program, "pitch");
+        const uScale = gl.getUniformLocation(program, "scale");
+
+        return (view: View) => {
+            const tan = Math.tan(view.fov / 2);
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            gl.uniform1f(uYaw, view.yaw);
+            gl.uniform1f(uPitch, view.pitch);
+            gl.uniform2f(uScale, (tan * canvas.width) / canvas.height, tan);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+        };
+    }
+
+    /** Dragging moves the photo with the pointer. */
+    function bindPointer(canvas: HTMLCanvasElement, view: View, look: Look) {
+        let last: { x: number; y: number } | null = null;
+        canvas.addEventListener("pointerdown", (event) => {
+            last = { x: event.clientX, y: event.clientY };
+            canvas.setPointerCapture(event.pointerId);
+        });
+        canvas.addEventListener("pointermove", (event) => {
+            if (!last) {
+                return;
+            }
+            // A drag across the whole canvas height turns the view by the field of view.
+            const perPixel = view.fov / canvas.clientHeight;
+            look((last.x - event.clientX) * perPixel, (event.clientY - last.y) * perPixel);
+            last = { x: event.clientX, y: event.clientY };
+        });
+        const release = () => {
+            last = null;
+        };
+        canvas.addEventListener("pointerup", release);
+        canvas.addEventListener("pointercancel", release);
+    }
+
+    const KEYS: Record<string, [number, number, number]> = {
+        ArrowLeft: [-KEY_STEP, 0, 0],
+        ArrowRight: [KEY_STEP, 0, 0],
+        ArrowUp: [0, KEY_STEP, 0],
+        ArrowDown: [0, -KEY_STEP, 0],
+        "+": [0, 0, -KEY_STEP],
+        "=": [0, 0, -KEY_STEP],
+        "-": [0, 0, KEY_STEP],
+    };
+
+    function bindKeys(canvas: HTMLCanvasElement, look: Look) {
+        canvas.addEventListener("keydown", (event) => {
+            const step = KEYS[event.key];
+            if (step) {
+                event.preventDefault();
+                look(...step);
+            }
+        });
+    }
+
+    function bindFullscreen(stage: HTMLElement, canvas: HTMLCanvasElement) {
+        const button = stage.querySelector<HTMLButtonElement>(".pano-fullscreen");
+        if (!button || stage.requestFullscreen === undefined) {
+            return;
+        }
+        button.hidden = false;
+        button.addEventListener("click", async () => {
+            await (document.fullscreenElement
+                ? document.exitFullscreen()
+                : stage.requestFullscreen());
+            canvas.focus();
+        });
+    }
+
+    function setUp(stage: HTMLElement, photo: HTMLImageElement) {
+        const canvas = stage.querySelector<HTMLCanvasElement>(".pano-canvas");
+        const picture = stage.querySelector("picture");
+        const render = canvas && createRenderer(canvas, photo);
+        if (!canvas || !picture || !render) {
+            return;
+        }
+
+        const view: View = { yaw: 0, pitch: 0, fov: 80 * DEG };
+        let frame = 0;
+        const draw = () => {
+            frame = 0;
+            render(view);
+        };
+        const look: Look = (dYaw, dPitch, dFov = 0) => {
+            view.yaw += dYaw;
+            view.pitch = clamp(view.pitch + dPitch, -MAX_PITCH, MAX_PITCH);
+            view.fov = clamp(view.fov + dFov, MIN_FOV, MAX_FOV);
+            if (frame === 0) {
+                frame = requestAnimationFrame(draw);
+            }
+        };
+        new ResizeObserver(() => {
+            const ratio = Math.min(window.devicePixelRatio, 2);
+            canvas.width = Math.round(canvas.clientWidth * ratio);
+            canvas.height = Math.round(canvas.clientHeight * ratio);
+            draw();
+        }).observe(canvas);
+
+        bindPointer(canvas, view, look);
+        bindKeys(canvas, look);
+        bindFullscreen(stage, canvas);
+
+        picture.hidden = true;
+        canvas.hidden = false;
+        const hint = stage.parentElement?.querySelector<HTMLElement>(".pano-hint");
+        if (hint) {
+            hint.hidden = false;
+        }
+    }
+
+    // Download the large texture only when the viewer is about to scroll into view.
+    const observer = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                const stage = entry.target as HTMLElement;
+                const { texture } = stage.dataset;
+                if (entry.isIntersecting && texture) {
+                    observer.unobserve(stage);
+                    const photo = new Image();
+                    photo.addEventListener("load", () => setUp(stage, photo));
+                    photo.src = texture;
+                }
+            }
+        },
+        { rootMargin: "300px" },
+    );
+    for (const stage of document.querySelectorAll<HTMLElement>(".pano-stage")) {
+        observer.observe(stage);
+    }
+</script>
+
+<style>
+    .pano {
+        --breakout: min(960px, 100vw - 2 * var(--gutter));
+        width: var(--breakout);
+        margin: 1.5rem calc((100% - var(--breakout)) / 2);
+    }
+    .pano-stage {
+        position: relative;
+        overflow: hidden;
+        border-radius: 8px;
+        aspect-ratio: 16 / 9;
+        background: var(--ink-soft);
+    }
+    .pano-stage:fullscreen {
+        border-radius: 0;
+        aspect-ratio: auto;
+    }
+    /* Without the viewer, show the middle of the flat panorama around the horizon. */
+    .pano-stage :global(img) {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        object-fit: cover;
+    }
+    .pano-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+        /* Horizontal drags turn the view, vertical swipes still scroll the page. */
+        touch-action: pan-y;
+    }
+    .pano-canvas:active {
+        cursor: grabbing;
+    }
+    .pano-canvas:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: -3px;
+    }
+    .pano-canvas[hidden],
+    .pano-fullscreen[hidden] {
+        display: none;
+    }
+    .pano-fullscreen {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: rgb(0 0 0 / 0.6);
+        color: #fff;
+        cursor: pointer;
+    }
+    .pano-fullscreen svg {
+        width: 1.25rem;
+        height: 1.25rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .pano-fullscreen:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+    }
+    figcaption {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+        color: var(--ink-soft);
+        font-size: 0.875rem;
+        line-height: 1.4;
+    }
+</style>
