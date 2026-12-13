@@ -9,7 +9,7 @@ import Lightbox from "../components/Lightbox.astro";
 import CodeCopy from "../components/CodeCopy.astro";
 import themeInit from "../scripts/theme-init.js?raw";
 import type { Locale } from "../i18n/ui";
-import { contactUrl, homeUrl, localeFromPath, url, useTranslations } from "../i18n/ui";
+import { contactUrl, homeUrl, localeFromPath, searchUrl, url, useTranslations } from "../i18n/ui";
 import { currentYear, formatDate, isoDate, parseFrontmatterDate } from "../utils/date";
 
 interface Props {
@@ -134,6 +134,27 @@ const currentPath = Astro.url.pathname;
                             </a>
                         </li>
                     ))}
+                    <li>
+                        <a
+                            class="search-link"
+                            href={searchUrl(locale)}
+                            aria-label={t("nav.search")}
+                            title={t("nav.search")}
+                            aria-current={searchUrl(locale) === currentPath ? "page" : undefined}
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                aria-hidden="true"
+                            >
+                                <circle cx="11" cy="11" r="6.5"></circle>
+                                <path d="m16 16 4.5 4.5"></path>
+                            </svg>
+                        </a>
+                    </li>
                     <li>
                         <ThemeToggle label={t("theme.dark")} />
                     </li>
@@ -283,6 +304,28 @@ const currentPath = Astro.url.pathname;
         bottom: -0.95rem;
         height: 2px;
         background: var(--accent);
+    }
+
+    /* Search: an icon button, sized like the theme toggle. */
+    .site-header nav .search-link {
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        margin-left: 0.25rem;
+        padding: 0;
+        border: 1px solid var(--line);
+    }
+    .site-header nav .search-link:hover {
+        border-color: var(--ink-soft);
+        background: transparent;
+    }
+    .site-header nav .search-link[aria-current="page"]::after {
+        display: none;
+    }
+    .search-link svg {
+        width: 1rem;
+        height: 1rem;
     }
 
     /* Language switcher */

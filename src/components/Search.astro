@@ -1,0 +1,310 @@
+---
+import Default from "../layouts/Default.astro";
+import Button from "./ui/Button.astro";
+import type { Locale } from "../i18n/ui";
+import { languageName, searchUrl, url, useTranslations } from "../i18n/ui";
+
+interface Props {
+    locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const otherLocale: Locale = locale === "sk" ? "en" : "sk";
+
+// Everything the script needs, in one data attribute.
+const config = {
+    index: url(`/search-index/${locale}.json`),
+    locale,
+    languages: Object.fromEntries(
+        ["sk", "cs", "en"].map((lang) => [lang, languageName(locale, lang)]),
+    ),
+    messages: {
+        loading: t("search.loading"),
+        error: t("search.error"),
+        none: t("search.none"),
+        count: { one: t("search.one"), few: t("search.few"), other: t("search.other") },
+    },
+};
+---
+
+<Default
+    locale={locale}
+    title={t("search.title")}
+    description={t("search.description")}
+    alternate={searchUrl(otherLocale)}
+>
+    <h1>{t("search.title")}</h1>
+
+    <form class="search-form" role="search" data-config={JSON.stringify(config)}>
+        <label class="visually-hidden" for="search-query">
+            {t("search.label")}
+        </label>
+        <input
+            id="search-query"
+            class="search-input"
+            type="search"
+            name="q"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder={t("search.label")}
+        />
+        <Button type="submit" label={t("search.submit")} />
+    </form>
+
+    <p class="search-status" role="status"></p>
+    <ol class="search-results"></ol>
+</Default>
+
+<script>
+    import { create, insertMultiple, search } from "@orama/orama";
+    import type { SearchDocument } from "../posts";
+    import { excerpt, intersectHits, pluralize, searchTerms, tokenize } from "../utils/search";
+
+    interface Config {
+        index: string;
+        locale: string;
+        languages: Record<string, string>;
+        messages: {
+            loading: string;
+            error: string;
+            none: string;
+            count: { one: string; few: string; other: string };
+        };
+    }
+
+    type Search = (query: string) => Promise<SearchDocument[]>;
+
+    const form = document.querySelector<HTMLFormElement>(".search-form");
+    const input = document.querySelector<HTMLInputElement>(".search-input");
+    const status = document.querySelector<HTMLElement>(".search-status");
+    const list = document.querySelector<HTMLOListElement>(".search-results");
+
+    /** Fetch the index data and index the posts. */
+    async function loadSearch(config: Config): Promise<Search> {
+        const response = await fetch(config.index);
+        if (!response.ok) {
+            throw new Error(`${config.index}: HTTP ${response.status}`);
+        }
+        const documents = (await response.json()) as SearchDocument[];
+        const db = create({
+            schema: { title: "string", summary: "string", text: "string" },
+            components: {
+                // Our tokenizer ignores diacritics and keeps Slovak and Czech letters.
+                tokenizer: { language: config.locale, normalizationCache: new Map(), tokenize },
+            },
+        });
+        await insertMultiple(
+            db,
+            documents.map(({ title, summary, text }, index) => ({
+                id: String(index),
+                title,
+                summary,
+                text,
+            })),
+        );
+
+        // One search per word, so a post must contain every word of the query.
+        return async (query) => {
+            const hitsPerTerm = await Promise.all(
+                searchTerms(query).map(async ({ term, tolerance }) => {
+                    const results = await search(db, {
+                        term,
+                        tolerance,
+                        limit: documents.length,
+                        boost: { title: 3, summary: 2 },
+                    });
+                    return results.hits;
+                }),
+            );
+            return intersectHits(hitsPerTerm).flatMap((id) => documents[Number(id)] ?? []);
+        };
+    }
+
+    function renderResult(config: Config, document_: SearchDocument, query: string) {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.className = "search-result";
+        link.href = document_.url;
+        link.hreflang = document_.lang;
+
+        const title = document.createElement("span");
+        title.className = "search-result-title";
+        title.lang = document_.lang;
+        title.textContent = document_.title;
+        link.append(title);
+
+        const segments = excerpt(document_.text, query);
+        const text = document.createElement("span");
+        text.className = "search-result-text";
+        if (segments.length === 0) {
+            // Only the title matched: show the summary, written in the UI language.
+            text.textContent = document_.summary;
+        } else {
+            text.lang = document_.lang;
+            text.append(
+                ...segments.map((segment) => {
+                    if (!segment.match) {
+                        return segment.text;
+                    }
+                    const mark = document.createElement("mark");
+                    mark.textContent = segment.text;
+                    return mark;
+                }),
+            );
+        }
+        link.append(text);
+
+        if (document_.lang !== config.locale) {
+            const lang = document.createElement("span");
+            lang.className = "search-result-lang";
+            lang.textContent = config.languages[document_.lang] ?? document_.lang;
+            link.append(lang);
+        }
+
+        item.append(link);
+        return item;
+    }
+
+    if (form?.dataset.config && input && status && list) {
+        const config = JSON.parse(form.dataset.config) as Config;
+        let searchPromise: Promise<Search> | undefined;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+
+        const getSearch = () => {
+            searchPromise ??= loadSearch(config);
+            return searchPromise;
+        };
+
+        const show = async (rawQuery: string) => {
+            const query = rawQuery.trim();
+            const params = new URLSearchParams(query === "" ? {} : { q: query });
+            const queryString = params.size === 0 ? "" : `?${params}`;
+            history.replaceState(null, "", `${location.pathname}${queryString}`);
+            if (query === "") {
+                status.textContent = "";
+                list.replaceChildren();
+                return;
+            }
+            status.textContent = config.messages.loading;
+            try {
+                const results = await (await getSearch())(query);
+                // A newer query may have been typed while this one ran.
+                if (input.value.trim() !== query) {
+                    return;
+                }
+                status.textContent =
+                    results.length === 0
+                        ? config.messages.none.replace("{query}", query)
+                        : pluralize(config.locale, results.length, config.messages.count);
+                list.replaceChildren(
+                    ...results.map((result) => renderResult(config, result, query)),
+                );
+            } catch {
+                status.textContent = config.messages.error;
+                searchPromise = undefined;
+            }
+        };
+
+        // Start loading the index as soon as the visitor is about to type.
+        input.addEventListener("focus", () => {
+            getSearch().catch(() => {
+                searchPromise = undefined;
+            });
+        });
+        input.addEventListener("input", () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => show(input.value), 150);
+        });
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            clearTimeout(timer);
+            void show(input.value);
+        });
+
+        const initial = new URLSearchParams(location.search).get("q");
+        if (initial) {
+            input.value = initial;
+            void show(initial);
+        }
+    }
+</script>
+
+<style>
+    .search-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 1.5rem 0 1rem;
+    }
+    .search-input {
+        flex: 1 1 16rem;
+        min-width: 0;
+        padding: 0.6rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--bg-raised);
+        color: var(--ink);
+        font: inherit;
+    }
+    .search-input::placeholder {
+        color: var(--ink-soft);
+        opacity: 1;
+    }
+    .search-input:hover {
+        border-color: var(--ink-soft);
+    }
+
+    .search-status {
+        min-height: 1.65em;
+        color: var(--ink-soft);
+        font-size: 0.9rem;
+    }
+
+    .search-results {
+        display: grid;
+        gap: 0.75rem;
+        margin: 1rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+    .search-results :global(li) {
+        margin: 0;
+    }
+    .search-results :global(.search-result) {
+        display: grid;
+        gap: 0.35rem;
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--bg-raised);
+        text-decoration: none;
+        transition: border-color 0.15s;
+    }
+    .search-results :global(.search-result:hover) {
+        border-color: var(--accent);
+        color: inherit;
+    }
+    .search-results :global(.search-result-title) {
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    .search-results :global(.search-result:hover .search-result-title) {
+        color: var(--accent);
+    }
+    .search-results :global(.search-result-text) {
+        color: var(--ink-soft);
+        font-size: 0.92rem;
+    }
+    .search-results :global(mark) {
+        border-radius: 3px;
+        background: var(--accent-soft);
+        color: var(--ink);
+        font-weight: 600;
+    }
+    .search-results :global(.search-result-lang) {
+        color: var(--ink-soft);
+        font-size: 0.8rem;
+    }
+</style>
