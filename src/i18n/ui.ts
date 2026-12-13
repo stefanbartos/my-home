@@ -57,6 +57,8 @@ const ui = {
 
         "search.title": "Hľadať",
         "search.description": "Vyhľadávanie v článkoch.",
+        "search.lead":
+            "Hľadajte v názvoch, zhrnutiach aj v celom texte článkov. Diakritiku písať nemusíte a stačí aj začiatok slova.",
         "search.label": "Hľadaný výraz",
         "search.loading": "Načítavam…",
         "search.error": "Vyhľadávanie sa nepodarilo načítať. Skúste obnoviť stránku.",
@@ -133,6 +135,8 @@ const ui = {
 
         "search.title": "Search",
         "search.description": "Search the posts.",
+        "search.lead":
+            "Search the titles, summaries and full text of the posts. You can leave out diacritics, and the start of a word is enough.",
         "search.label": "Search term",
         "search.loading": "Loading…",
         "search.error": "Search could not be loaded. Try reloading the page.",

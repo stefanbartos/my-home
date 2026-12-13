@@ -41,6 +41,7 @@ const config = {
     alternate={searchUrl(otherLocale)}
 >
     <h1>{t("search.title")}</h1>
+    <p class="search-lead">{t("search.lead")}</p>
 
     <form class="search-form" role="search" data-config={JSON.stringify(config)}>
         <label class="visually-hidden" for="search-query">
@@ -294,6 +295,9 @@ const config = {
 </script>
 
 <style>
+    .search-lead {
+        color: var(--ink-soft);
+    }
     .search-form {
         position: relative;
         margin: 1.5rem 0 1rem;
