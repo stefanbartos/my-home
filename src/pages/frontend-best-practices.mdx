@@ -2,10 +2,10 @@
 layout: ../layouts/Default.astro
 title: Frontend Best Practices
 lang: en
-updated: 2026-11-28
+updated: 2026-12-13
 summary:
-  sk: Čo nastaviť v každom frontend projekte – bezpečnosť a aktualizácie závislostí, CI a zdravie kódu.
-  en: What to set up in every frontend project – dependency security and updates, CI and code health.
+  sk: Čo nastaviť v každom frontend projekte – bezpečnosť a aktualizácie závislostí, CI, zdravie kódu a coding agenti.
+  en: What to set up in every frontend project – dependency security and updates, CI, code health and coding agents.
 ---
 
 import Button from "../components/ui/Button.astro";
@@ -149,3 +149,18 @@ import { url as siteUrl } from "../i18n/ui";
   ```
 
   Lefthook runs commands from the repository root, so the relative path works. Commands in `package.json` scripts already resolve from `node_modules/.bin`, so there you can call `oxfmt` or `oxlint` by name.
+
+## Coding agents
+
+- **Give your coding agent [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance).** Models learn from years of old code, so they often reach for outdated patterns or add a library for something the browser now does natively, like a modal, a popover or a custom select. Modern Web Guidance from the Chrome team is a set of agent skills with current web platform best practices and browser support data. The agent looks up the guide for a task (dialogs, forms, dark mode, view transitions, Core Web Vitals, accessibility and more) before it writes HTML, CSS or client-side JavaScript.
+
+  ```sh
+  npx modern-web-guidance@latest install
+  ```
+
+  In Claude Code you can also install it as a plugin:
+
+  ```sh
+  claude plugin marketplace add GoogleChrome/modern-web-guidance
+  claude plugin install modern-web-guidance@googlechrome
+  ```
