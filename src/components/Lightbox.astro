@@ -10,7 +10,7 @@ interface Props {
 const { labels } = Astro.props;
 ---
 
-<dialog class="lightbox" aria-label={labels.dialog}>
+<dialog id="lightbox" class="lightbox" aria-label={labels.dialog}>
     <figure class="lightbox-figure">
         <!-- The caption carries the description, so the image itself has an empty alt. -->
         <img class="lightbox-img" alt="" />
@@ -22,6 +22,8 @@ const { labels } = Astro.props;
     <button
         class="lightbox-btn lightbox-close"
         type="button"
+        commandfor="lightbox"
+        command="close"
         aria-label={labels.close}
         title={labels.close}
     >
@@ -52,6 +54,11 @@ const { labels } = Astro.props;
 </dialog>
 
 <script>
+    import { polyfillInvokers } from "../scripts/invokers";
+
+    // The close button uses Invoker Commands (commandfor/command).
+    polyfillInvokers();
+
     const dialog = document.querySelector<HTMLDialogElement>(".lightbox");
     const links = [...document.querySelectorAll<HTMLAnchorElement>("a.img-zoom")];
 
@@ -60,9 +67,8 @@ const { labels } = Astro.props;
     const caption = dialog?.querySelector<HTMLElement>(".lightbox-alt");
     const prev = dialog?.querySelector<HTMLButtonElement>(".lightbox-prev");
     const next = dialog?.querySelector<HTMLButtonElement>(".lightbox-next");
-    const close = dialog?.querySelector<HTMLButtonElement>(".lightbox-close");
 
-    if (dialog && img && counter && caption && prev && next && close && links.length > 0) {
+    if (dialog && img && counter && caption && prev && next && links.length > 0) {
         let index = 0;
 
         const altOf = (i: number) => links[i].querySelector("img")?.alt ?? "";
@@ -106,7 +112,6 @@ const { labels } = Astro.props;
 
         prev.addEventListener("click", () => show(index - 1));
         next.addEventListener("click", () => show(index + 1));
-        close.addEventListener("click", () => dialog.close());
 
         dialog.addEventListener("keydown", (event) => {
             switch (event.key) {
