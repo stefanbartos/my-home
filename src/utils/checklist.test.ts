@@ -13,6 +13,12 @@ describe("toChecklist", () => {
         expect(checklistOf()).toBe(header);
     });
 
+    test("introduces the source link with a custom label", () => {
+        expect(toChecklist("Checklist", sourceUrl, "", "Podrobnosti ku každej položke:")).toBe(
+            `# Checklist\n\nPodrobnosti ku každej položke: ${sourceUrl}\n`,
+        );
+    });
+
     test("keeps section headings and turns bold lead sentences into tasks", () => {
         expect(
             checklistOf(

@@ -157,7 +157,7 @@ export function tocTitle(lang: string) {
     return tocTitles[lang] ?? tocTitles.en;
 }
 
-export type UIKey = keyof (typeof ui)["sk"];
+type UIKey = keyof (typeof ui)["sk"];
 
 export function useTranslations(lang: Locale) {
     return (key: UIKey) => ui[lang][key] ?? ui[defaultLocale][key];
