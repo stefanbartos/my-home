@@ -35,27 +35,54 @@ const { label } = Astro.props;
 </button>
 
 <script>
-    // The saved choice is applied in <head> (Default.astro) before first paint.
+    // The saved override is applied in <head> (Default.astro) before first paint by
+    // setting <meta name="color-scheme"> to "light" or "dark"; "light dark" follows
+    // the system. global.css maps that <meta> to the CSS color-scheme property.
+    type Theme = "light" | "dark";
+    const STORAGE_KEY = "theme";
+
     const prefersDark = globalThis.matchMedia("(prefers-color-scheme: dark)");
-    const root = document.documentElement;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
     const toggle = document.querySelector<HTMLButtonElement>(".theme-toggle");
 
-    const currentTheme = () => root.dataset.theme ?? (prefersDark.matches ? "dark" : "light");
+    const isTheme = (value: string | null | undefined): value is Theme =>
+        value === "light" || value === "dark";
+    const systemTheme = (): Theme => (prefersDark.matches ? "dark" : "light");
+    const override = (): Theme | undefined => (isTheme(meta?.content) ? meta.content : undefined);
+    const currentTheme = (): Theme => override() ?? systemTheme();
+
     const updatePressed = () => {
         toggle?.setAttribute("aria-pressed", String(currentTheme() === "dark"));
+    };
+    const apply = (theme: Theme | undefined) => {
+        meta?.setAttribute("content", theme ?? "light dark");
+        updatePressed();
     };
 
     updatePressed();
     prefersDark.addEventListener("change", updatePressed);
 
     toggle?.addEventListener("click", () => {
-        const next = currentTheme() === "dark" ? "light" : "dark";
-        root.dataset.theme = next;
-        updatePressed();
+        // Switch to the opposite of what is shown. Picking the system theme again
+        // removes the override, so the page follows the system from then on.
+        const next: Theme = currentTheme() === "dark" ? "light" : "dark";
+        const theme = next === systemTheme() ? undefined : next;
+        apply(theme);
         try {
-            localStorage.setItem("theme", next);
+            if (theme) {
+                localStorage.setItem(STORAGE_KEY, theme);
+            } else {
+                localStorage.removeItem(STORAGE_KEY);
+            }
         } catch {
             // Storage blocked (private mode etc.): the choice lasts for this page only.
+        }
+    });
+
+    // Keep other open tabs in sync (key is null when storage is cleared).
+    globalThis.addEventListener("storage", (event) => {
+        if (event.key === STORAGE_KEY || event.key === null) {
+            apply(isTheme(event.newValue) ? event.newValue : undefined);
         }
     });
 </script>
@@ -84,17 +111,23 @@ const { label } = Astro.props;
     }
     /* Show the sun in dark mode (click → light) and the moon in light mode. */
     .theme-toggle .icon-sun,
-    :global(:root[data-theme="dark"]) .theme-toggle .icon-moon {
+    :global(:root:has(> head > meta[name="color-scheme"][content="dark"]))
+        .theme-toggle
+        .icon-moon {
         display: none;
     }
-    :global(:root[data-theme="dark"]) .theme-toggle .icon-sun {
+    :global(:root:has(> head > meta[name="color-scheme"][content="dark"])) .theme-toggle .icon-sun {
         display: block;
     }
     @media (prefers-color-scheme: dark) {
-        :global(:root:not([data-theme="light"])) .theme-toggle .icon-sun {
+        :global(:root:not(:has(> head > meta[name="color-scheme"][content="light"])))
+            .theme-toggle
+            .icon-sun {
             display: block;
         }
-        :global(:root:not([data-theme="light"])) .theme-toggle .icon-moon {
+        :global(:root:not(:has(> head > meta[name="color-scheme"][content="light"])))
+            .theme-toggle
+            .icon-moon {
             display: none;
         }
     }
