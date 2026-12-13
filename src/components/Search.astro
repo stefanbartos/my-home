@@ -22,7 +22,6 @@ const config = {
     messages: {
         loading: t("search.loading"),
         error: t("search.error"),
-        none: t("search.none"),
         missing: {
             one: t("search.missing.one"),
             few: t("search.missing.few"),
@@ -60,7 +59,7 @@ const config = {
         />
     </form>
 
-    <div class="search-status" role="status"></div>
+    <p class="search-status" role="status"></p>
     <ol class="search-results"></ol>
 </Default>
 
@@ -84,7 +83,6 @@ const config = {
         messages: {
             loading: string;
             error: string;
-            none: string;
             missing: { one: string; few: string; other: string };
             combination: string;
             count: { one: string; few: string; other: string };
@@ -208,20 +206,6 @@ const config = {
         );
     }
 
-    /** Show a status message, and an optional hint below it, in the live region. */
-    function setStatus(region: HTMLElement, message: string, hint?: string) {
-        const lines = [message, hint].flatMap((text, index) => {
-            if (text === undefined || text === "") {
-                return [];
-            }
-            const line = document.createElement("p");
-            line.className = index === 0 ? "search-message" : "search-hint";
-            line.textContent = text;
-            return [line];
-        });
-        region.replaceChildren(...lines);
-    }
-
     if (form?.dataset.config && input && status && list) {
         const config = JSON.parse(form.dataset.config) as Config;
         let searchPromise: Promise<Search> | undefined;
@@ -238,34 +222,26 @@ const config = {
             const queryString = params.size === 0 ? "" : `?${params}`;
             history.replaceState(null, "", `${location.pathname}${queryString}`);
             if (query === "") {
-                setStatus(status, "");
+                status.textContent = "";
                 list.replaceChildren();
                 return;
             }
-            setStatus(status, config.messages.loading);
+            status.textContent = config.messages.loading;
             try {
                 const { documents, missing } = await (await getSearch())(query);
                 // A newer query may have been typed while this one ran.
                 if (input.value.trim() !== query) {
                     return;
                 }
-                if (documents.length === 0) {
-                    setStatus(
-                        status,
-                        config.messages.none.replace("{query}", query),
-                        noResultsHint(config, query, missing),
-                    );
-                } else {
-                    setStatus(
-                        status,
-                        pluralize(config.locale, documents.length, config.messages.count),
-                    );
-                }
+                status.textContent =
+                    documents.length === 0
+                        ? noResultsHint(config, query, missing)
+                        : pluralize(config.locale, documents.length, config.messages.count);
                 list.replaceChildren(
                     ...documents.map((result) => renderResult(config, result, query)),
                 );
             } catch {
-                setStatus(status, config.messages.error);
+                status.textContent = config.messages.error;
                 searchPromise = undefined;
             }
         };
@@ -333,12 +309,6 @@ const config = {
         min-height: 1.65em;
         color: var(--ink-soft);
         font-size: 0.9rem;
-    }
-    .search-status :global(p) {
-        margin: 0;
-    }
-    .search-status :global(.search-hint) {
-        margin-top: 0.35rem;
     }
 
     .search-results {
