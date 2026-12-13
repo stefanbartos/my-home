@@ -5,6 +5,7 @@ import { Font } from "astro:assets";
 import Topo from "../components/Topo.astro";
 import Toc from "../components/Toc.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
+import SearchIcon from "../components/SearchIcon.astro";
 import Lightbox from "../components/Lightbox.astro";
 import CodeCopy from "../components/CodeCopy.astro";
 import themeInit from "../scripts/theme-init.js?raw";
@@ -142,17 +143,7 @@ const currentPath = Astro.url.pathname;
                             title={t("nav.search")}
                             aria-current={searchUrl(locale) === currentPath ? "page" : undefined}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.8"
-                                stroke-linecap="round"
-                                aria-hidden="true"
-                            >
-                                <circle cx="11" cy="11" r="6.5"></circle>
-                                <path d="m16 16 4.5 4.5"></path>
-                            </svg>
+                            <SearchIcon />
                         </a>
                     </li>
                     <li>
@@ -322,10 +313,6 @@ const currentPath = Astro.url.pathname;
     }
     .site-header nav .search-link[aria-current="page"]::after {
         display: none;
-    }
-    .search-link svg {
-        width: 1rem;
-        height: 1rem;
     }
 
     /* Language switcher */

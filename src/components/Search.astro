@@ -1,6 +1,6 @@
 ---
 import Default from "../layouts/Default.astro";
-import Button from "./ui/Button.astro";
+import SearchIcon from "./SearchIcon.astro";
 import type { Locale } from "../i18n/ui";
 import { languageName, searchUrl, url, useTranslations } from "../i18n/ui";
 
@@ -23,6 +23,12 @@ const config = {
         loading: t("search.loading"),
         error: t("search.error"),
         none: t("search.none"),
+        missing: {
+            one: t("search.missing.one"),
+            few: t("search.missing.few"),
+            other: t("search.missing.other"),
+        },
+        combination: t("search.combination"),
         count: { one: t("search.one"), few: t("search.few"), other: t("search.other") },
     },
 };
@@ -40,6 +46,7 @@ const config = {
         <label class="visually-hidden" for="search-query">
             {t("search.label")}
         </label>
+        <SearchIcon class="search-icon" />
         <input
             id="search-query"
             class="search-input"
@@ -47,19 +54,27 @@ const config = {
             name="q"
             autocomplete="off"
             spellcheck="false"
+            enterkeyhint="search"
             placeholder={t("search.label")}
         />
-        <Button type="submit" label={t("search.submit")} />
     </form>
 
-    <p class="search-status" role="status"></p>
+    <div class="search-status" role="status"></div>
     <ol class="search-results"></ol>
 </Default>
 
 <script>
     import { create, insertMultiple, search } from "@orama/orama";
     import type { SearchDocument } from "../posts";
-    import { excerpt, intersectHits, pluralize, searchTerms, tokenize } from "../utils/search";
+    import {
+        excerpt,
+        intersectHits,
+        pluralize,
+        queryWords,
+        quoteList,
+        searchTerms,
+        tokenize,
+    } from "../utils/search";
 
     interface Config {
         index: string;
@@ -69,11 +84,19 @@ const config = {
             loading: string;
             error: string;
             none: string;
+            missing: { one: string; few: string; other: string };
+            combination: string;
             count: { one: string; few: string; other: string };
         };
     }
 
-    type Search = (query: string) => Promise<SearchDocument[]>;
+    interface SearchResult {
+        documents: SearchDocument[];
+        /** Search tokens of the query that no post contains. */
+        missing: string[];
+    }
+
+    type Search = (query: string) => Promise<SearchResult>;
 
     const form = document.querySelector<HTMLFormElement>(".search-form");
     const input = document.querySelector<HTMLInputElement>(".search-input");
@@ -106,8 +129,9 @@ const config = {
 
         // One search per word, so a post must contain every word of the query.
         return async (query) => {
+            const terms = searchTerms(query);
             const hitsPerTerm = await Promise.all(
-                searchTerms(query).map(async ({ term, tolerance }) => {
+                terms.map(async ({ term, tolerance }) => {
                     const results = await search(db, {
                         term,
                         tolerance,
@@ -117,7 +141,12 @@ const config = {
                     return results.hits;
                 }),
             );
-            return intersectHits(hitsPerTerm).flatMap((id) => documents[Number(id)] ?? []);
+            return {
+                documents: intersectHits(hitsPerTerm).flatMap((id) => documents[Number(id)] ?? []),
+                missing: terms
+                    .filter((_, index) => hitsPerTerm[index]?.length === 0)
+                    .map(({ term }) => term),
+            };
         };
     }
 
@@ -166,6 +195,32 @@ const config = {
         return item;
     }
 
+    /** Why a query found nothing: words no post contains, or no post with all the words. */
+    function noResultsHint(config: Config, query: string, missing: string[]) {
+        const words = queryWords(query, missing);
+        if (words.length === 0) {
+            return config.messages.combination;
+        }
+        return pluralize(config.locale, words.length, config.messages.missing).replace(
+            "{words}",
+            quoteList(config.locale, words),
+        );
+    }
+
+    /** Show a status message, and an optional hint below it, in the live region. */
+    function setStatus(region: HTMLElement, message: string, hint?: string) {
+        const lines = [message, hint].flatMap((text, index) => {
+            if (text === undefined || text === "") {
+                return [];
+            }
+            const line = document.createElement("p");
+            line.className = index === 0 ? "search-message" : "search-hint";
+            line.textContent = text;
+            return [line];
+        });
+        region.replaceChildren(...lines);
+    }
+
     if (form?.dataset.config && input && status && list) {
         const config = JSON.parse(form.dataset.config) as Config;
         let searchPromise: Promise<Search> | undefined;
@@ -182,26 +237,34 @@ const config = {
             const queryString = params.size === 0 ? "" : `?${params}`;
             history.replaceState(null, "", `${location.pathname}${queryString}`);
             if (query === "") {
-                status.textContent = "";
+                setStatus(status, "");
                 list.replaceChildren();
                 return;
             }
-            status.textContent = config.messages.loading;
+            setStatus(status, config.messages.loading);
             try {
-                const results = await (await getSearch())(query);
+                const { documents, missing } = await (await getSearch())(query);
                 // A newer query may have been typed while this one ran.
                 if (input.value.trim() !== query) {
                     return;
                 }
-                status.textContent =
-                    results.length === 0
-                        ? config.messages.none.replace("{query}", query)
-                        : pluralize(config.locale, results.length, config.messages.count);
+                if (documents.length === 0) {
+                    setStatus(
+                        status,
+                        config.messages.none.replace("{query}", query),
+                        noResultsHint(config, query, missing),
+                    );
+                } else {
+                    setStatus(
+                        status,
+                        pluralize(config.locale, documents.length, config.messages.count),
+                    );
+                }
                 list.replaceChildren(
-                    ...results.map((result) => renderResult(config, result, query)),
+                    ...documents.map((result) => renderResult(config, result, query)),
                 );
             } catch {
-                status.textContent = config.messages.error;
+                setStatus(status, config.messages.error);
                 searchPromise = undefined;
             }
         };
@@ -232,15 +295,22 @@ const config = {
 
 <style>
     .search-form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.75rem;
+        position: relative;
         margin: 1.5rem 0 1rem;
     }
+    .search-form :global(.search-icon) {
+        position: absolute;
+        top: 50%;
+        left: 1rem;
+        width: 1.1rem;
+        height: 1.1rem;
+        color: var(--ink-soft);
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
     .search-input {
-        flex: 1 1 16rem;
-        min-width: 0;
-        padding: 0.6rem 1rem;
+        width: 100%;
+        padding: 0.6rem 1rem 0.6rem 2.75rem;
         border: 1px solid var(--line);
         border-radius: 999px;
         background: var(--bg-raised);
@@ -259,6 +329,12 @@ const config = {
         min-height: 1.65em;
         color: var(--ink-soft);
         font-size: 0.9rem;
+    }
+    .search-status :global(p) {
+        margin: 0;
+    }
+    .search-status :global(.search-hint) {
+        margin-top: 0.35rem;
     }
 
     .search-results {

@@ -58,10 +58,17 @@ const ui = {
         "search.title": "Hľadať",
         "search.description": "Vyhľadávanie v článkoch.",
         "search.label": "Hľadaný výraz",
-        "search.submit": "Hľadať",
         "search.loading": "Načítavam…",
         "search.error": "Vyhľadávanie sa nepodarilo načítať. Skúste obnoviť stránku.",
         "search.none": "Pre „{query}“ sa nič nenašlo.",
+        "search.missing.one":
+            "Slovo {words} sa nenachádza v žiadnom článku. Skontrolujte pravopis alebo skúste iné slovo.",
+        "search.missing.few":
+            "Slová {words} sa nenachádzajú v žiadnom článku. Skontrolujte pravopis alebo skúste iné slová.",
+        "search.missing.other":
+            "Slová {words} sa nenachádzajú v žiadnom článku. Skontrolujte pravopis alebo skúste iné slová.",
+        "search.combination":
+            "Každé slovo sa v niektorom článku nachádza, ale žiadny neobsahuje všetky naraz. Výsledky musia obsahovať všetky zadané slová, skúste ich zadať menej.",
         "search.one": "{count} výsledok",
         "search.few": "{count} výsledky",
         "search.other": "{count} výsledkov",
@@ -127,10 +134,17 @@ const ui = {
         "search.title": "Search",
         "search.description": "Search the posts.",
         "search.label": "Search term",
-        "search.submit": "Search",
         "search.loading": "Loading…",
         "search.error": "Search could not be loaded. Try reloading the page.",
         "search.none": "Nothing found for “{query}”.",
+        "search.missing.one":
+            "The word {words} doesn't appear in any post. Check the spelling or try a different word.",
+        "search.missing.few":
+            "The words {words} don't appear in any post. Check the spelling or try different words.",
+        "search.missing.other":
+            "The words {words} don't appear in any post. Check the spelling or try different words.",
+        "search.combination":
+            "Each word appears in some post, but no post contains all of them. Results must contain every word you type, so try fewer words.",
         "search.one": "{count} result",
         "search.few": "{count} results",
         "search.other": "{count} results",

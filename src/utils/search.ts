@@ -172,3 +172,30 @@ export function intersectHits(hitsPerTerm: Hit[][]) {
     }
     return [...scores].toSorted((a, b) => b[1] - a[1]).map(([id]) => id);
 }
+
+/** The words of the query, as typed, whose search token is one of `tokens`; each word once. */
+export function queryWords(query: string, tokens: string[]) {
+    const wanted = new Set(tokens);
+    const words = new Map<string, string>();
+    for (const word of query.split(/[^\p{L}\p{N}]+/u)) {
+        const token = foldText(word);
+        if (wanted.has(token) && !words.has(token)) {
+            words.set(token, word);
+        }
+    }
+    return [...words.values()];
+}
+
+const quotes: Record<string, [string, string]> = {
+    sk: ["„", "“"],
+    cs: ["„", "“"],
+    en: ["“", "”"],
+};
+
+/** Quote each word in the locale's style and join them into a list: „a“, „b“ a „c“. */
+export function quoteList(locale: string, words: string[]) {
+    const [open, close] = quotes[locale] ?? ["“", "”"];
+    return new Intl.ListFormat(locale, { type: "conjunction" }).format(
+        words.map((word) => `${open}${word}${close}`),
+    );
+}

@@ -4,6 +4,8 @@ import {
     foldText,
     intersectHits,
     pluralize,
+    queryWords,
+    quoteList,
     searchTerms,
     tokenize,
     toPlainText,
@@ -157,5 +159,32 @@ describe("pluralize", () => {
         expect(pluralize("en", 2, { one: "{count} result", other: "{count} results" })).toBe(
             "2 results",
         );
+    });
+});
+
+describe("queryWords", () => {
+    test("returns the words as typed whose token is given, each once", () => {
+        expect(queryWords("Kriváň xyz krivan, Abc", ["krivan", "abc"])).toStrictEqual([
+            "Kriváň",
+            "Abc",
+        ]);
+    });
+
+    test("returns nothing when no token matches", () => {
+        expect(queryWords("Malá Fatra", ["tatry"])).toStrictEqual([]);
+    });
+});
+
+describe("quoteList", () => {
+    test("quotes and joins words in Slovak style", () => {
+        expect(quoteList("sk", ["a", "b", "c"])).toBe("„a“, „b“ a „c“");
+    });
+
+    test("quotes and joins words in English style", () => {
+        expect(quoteList("en", ["a", "b"])).toBe("“a” and “b”");
+    });
+
+    test("quotes a single word", () => {
+        expect(quoteList("sk", ["xyz"])).toBe("„xyz“");
     });
 });
