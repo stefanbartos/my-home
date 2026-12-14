@@ -1,0 +1,67 @@
+name: Node.js version
+
+# Dependabot can't update .node-version, so this checks it once a week
+# against the Node.js releases. When a newer release of the pinned major
+# line, or a newer LTS major, is out, it opens an issue (one at a time).
+# An issue rather than a PR: a PR opened with GITHUB_TOKEN wouldn't run
+# the pages.yml checks.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: ${{ github.workflow }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check for a newer Node.js release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(tr -d 'v[:space:]' < .node-version)
+          major=${current%%.*}
+          # Same 7-day wait as Dependabot, so a broken release is likely
+          # caught and replaced first.
+          cutoff=$(date -u -d '7 days ago' +%F)
+          releases=$(curl -fsSL --retry 3 https://nodejs.org/dist/index.json |
+            jq --arg c "$cutoff" '[.[] | select(.date <= $c and (.version | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")))
+              | .v = (.version | ltrimstr("v") | split(".") | map(tonumber))]
+              | sort_by(.v)')
+          latest=$(jq -r --argjson m "$major" \
+            'map(select(.v[0] == $m)) | last | .version | ltrimstr("v")' <<< "$releases")
+          lts=$(jq -r 'map(select(.lts != false)) | last | .version | ltrimstr("v")' <<< "$releases")
+          echo "Pinned: $current, latest $major.x: $latest, latest LTS: $lts"
+
+          notes=()
+          if [ "$latest" != "$current" ]; then
+            notes+=("- Node.js $latest is out in the $major.x line: https://nodejs.org/en/blog/release/v$latest")
+          fi
+          if [ "${lts%%.*}" -gt "$major" ]; then
+            notes+=("- A newer LTS major is out: Node.js $lts. Check that the tooling supports it before moving.")
+          fi
+          if [ ${#notes[@]} -eq 0 ]; then
+            echo "Up to date."; exit 0
+          fi
+
+          title="Update Node.js (pinned $current)"
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json title \
+            --jq "map(select(.title == \"$title\")) | length")
+          if [ "$open" != "0" ]; then
+            echo "An issue is already open."; exit 0
+          fi
+          body=$(printf '%s\n' "\`.node-version\` pins Node.js $current." "" "${notes[@]}" "" \
+            "Update \`.node-version\`; CI reads it through \`node-version-file\`.")
+          gh issue create --title "$title" --body "$body"
