@@ -1,3 +1,46 @@
+/* Fallbacks shown until Inter and Inter Tight load: Arial scaled to their
+   metrics (values from Astro's optimizedFallbacks), so the text keeps its size
+   and line breaks when the web font replaces it. Astro's own fallback face
+   covers every weight with Arial Regular, so headings would render thin; here
+   bold text gets Arial Bold. Without Arial, the stack falls through to the
+   system fonts in astro.config.mjs. */
+@font-face {
+    font-family: "Inter fallback";
+    src: local("Arial"), local("ArialMT");
+    font-weight: 100 550;
+    size-adjust: 107.1194%;
+    ascent-override: 90.4365%;
+    descent-override: 22.518%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "Inter fallback";
+    src: local("Arial Bold"), local("Arial-BoldMT");
+    font-weight: 551 900;
+    size-adjust: 107.1194%;
+    ascent-override: 90.4365%;
+    descent-override: 22.518%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "Inter Tight fallback";
+    src: local("Arial"), local("ArialMT");
+    font-weight: 100 550;
+    size-adjust: 96.3855%;
+    ascent-override: 100.5078%;
+    descent-override: 25.0256%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "Inter Tight fallback";
+    src: local("Arial Bold"), local("Arial-BoldMT");
+    font-weight: 551 900;
+    size-adjust: 96.3855%;
+    ascent-override: 100.5078%;
+    descent-override: 25.0256%;
+    line-gap-override: 0%;
+}
+
 /* ==========================================================================
    Design tokens — calm neutrals and one rust accent.
    Colours are light-dark() pairs: the theme follows the system unless the
@@ -17,9 +60,11 @@
     --accent: light-dark(#a94f2c, #e0896a);
     --accent-soft: light-dark(#f3e6df, #2b211d);
 
-    --font-display: "Inter Tight Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-    --font-body: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* --font-inter, --font-inter-tight and --font-jetbrains-mono come from the
+       <Font> tags in Default.astro (fonts in astro.config.mjs). */
+    --font-display: var(--font-inter-tight);
+    --font-body: var(--font-inter);
+    --font-mono: var(--font-jetbrains-mono);
 
     --radius: 12px;
     --shadow:

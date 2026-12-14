@@ -3,7 +3,14 @@
   // Astro loads integrations from astro.config.mjs at build time, which
   // fallow counts as a dev-only file. Astro's docs keep integrations in
   // dependencies, so do not flag it as test-only.
-  "ignoreDependencies": ["@astrojs/mdx"],
+  // astro.config.mjs reads the font files from the @fontsource-variable
+  // packages by path, not with an import.
+  "ignoreDependencies": [
+    "@astrojs/mdx",
+    "@fontsource-variable/inter",
+    "@fontsource-variable/inter-tight",
+    "@fontsource-variable/jetbrains-mono",
+  ],
   "health": {
     // Components hold client-side DOM event handlers. Unit tests cover
     // only src/utils/, so fallow assumes 0% coverage and flags their CRAP
