@@ -1,5 +1,6 @@
 ---
 import Default from "../layouts/Default.astro";
+import SearchIcon from "./icons/SearchIcon.astro";
 import Input from "./ui/Input.astro";
 import type { Locale } from "../i18n/ui";
 import { languageName, searchUrl, url, useTranslations } from "../i18n/ui";
@@ -46,15 +47,14 @@ const config = {
         <Input
             id="search-query"
             label={t("search.label")}
-            hideLabel
-            icon="search"
             type="search"
             name="q"
             autocomplete="off"
             spellcheck="false"
             enterkeyhint="search"
-            placeholder={t("search.label")}
-        />
+        >
+            <SearchIcon slot="icon" />
+        </Input>
     </form>
 
     <p class="search-status" role="status"></p>
