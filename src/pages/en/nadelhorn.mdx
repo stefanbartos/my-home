@@ -9,7 +9,9 @@ summary:
   en: A September ascent of the Swiss four-thousander Nadelhorn by six people in two roped teams.
 ---
 
+import Button from "../../components/ui/Button.astro";
 import MapyEmbed from "../../components/ui/MapyEmbed.astro";
+import gpxUrl from "../../assets/gpx/nadelhorn.gpx?url";
 
 # Climbing the Nadelhorn
 
@@ -27,3 +29,5 @@ The last stretch of the approach to the Mischabelhütte follows a via ferrata. I
 ## Route
 
 <MapyEmbed url="https://mapy.com/s/mekulocaku" title="Map: climbing the Nadelhorn" />
+
+<Button href={gpxUrl} download="nadelhorn.gpx" icon="download" label="Download the route (GPX)" />

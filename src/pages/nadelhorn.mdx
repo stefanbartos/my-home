@@ -9,7 +9,9 @@ summary:
   en: A September ascent of the Swiss four-thousander Nadelhorn by six people in two roped teams.
 ---
 
+import Button from "../components/ui/Button.astro";
 import MapyEmbed from "../components/ui/MapyEmbed.astro";
+import gpxUrl from "../assets/gpx/nadelhorn.gpx?url";
 
 # Výstup na Nadelhorn
 
@@ -27,3 +29,5 @@ Poslednú časť výstupu na chatu Mischabelhütte sa ide po ferrate. Nie je ťa
 ## Trasa
 
 <MapyEmbed url="https://mapy.com/s/mekulocaku" title="Mapa: výstup na Nadelhorn" />
+
+<Button href={gpxUrl} download="nadelhorn.gpx" icon="download" label="Stiahnuť trasu (GPX)" />
