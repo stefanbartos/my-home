@@ -38,6 +38,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Every package must be pinned by a SHA-512 hash. Packages published
+      # before ~2017 can bring weak sha1- integrity entries into the lockfile.
+      - name: Check lockfile hashes
+        run: |
+          if grep -n '"integrity": "sha1-' package-lock.json; then
+            echo "::error file=package-lock.json::SHA-1 integrity hashes found"; exit 1
+          fi
+
+      # Checks the registry signatures and provenance attestations of the
+      # installed packages, so a tarball that wasn't signed by the registry fails.
+      - name: Verify package signatures
+        run: npm audit signatures
+
       # On failure, format the files and print the diff so the log shows
       # what needs to change.
       - name: Check formatting
