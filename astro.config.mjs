@@ -53,6 +53,11 @@ export default defineConfig({
                 // The mapy.com embed redirects through Seznam hosts (login, cookie sync) before it loads.
                 "frame-src https://www.youtube-nocookie.com https://mapy.com https://*.seznam.cz",
                 "form-action https://api.web3forms.com",
+                // Trusted Types: DOM XSS sinks (innerHTML, eval, script src…) only
+                // accept Trusted Types objects, and no policy may create them. No
+                // script on the site writes to a sink, so any such write is blocked.
+                "require-trusted-types-for 'script'",
+                "trusted-types 'none'",
             ],
             scriptDirective: {
                 // Only the pinned GoatCounter script, not the whole host.
