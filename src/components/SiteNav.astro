@@ -1,0 +1,138 @@
+---
+/** The header navigation: page links, search, theme toggle and language switch. */
+import ThemeToggle from "./ThemeToggle.astro";
+import SearchIcon from "./icons/SearchIcon.astro";
+import type { Locale } from "../i18n/ui";
+import { contactUrl, homeUrl, searchUrl, useTranslations } from "../i18n/ui";
+
+interface Props {
+    locale: Locale;
+    /** Where the language switch goes: the translation, or the other home page. */
+    switchHref: string;
+}
+
+const { locale, switchHref } = Astro.props;
+const otherLocale: Locale = locale === "sk" ? "en" : "sk";
+const t = useTranslations(locale);
+const home = homeUrl(locale);
+const nav = [
+    { href: `${home}#posts`, label: t("nav.posts") },
+    { href: `${home}#about`, label: t("nav.about") },
+    { href: contactUrl(locale), label: t("nav.contact") },
+];
+const currentPath = Astro.url.pathname;
+---
+
+<nav aria-label={t("nav.label")}>
+    <ul>
+        {nav.map((item) => (
+            <li>
+                <a href={item.href} aria-current={item.href === currentPath ? "page" : undefined}>
+                    {item.label}
+                </a>
+            </li>
+        ))}
+        <li>
+            <a
+                class="search-link"
+                href={searchUrl(locale)}
+                aria-label={t("nav.search")}
+                title={t("nav.search")}
+                aria-current={searchUrl(locale) === currentPath ? "page" : undefined}
+            >
+                <SearchIcon />
+            </a>
+        </li>
+        <li>
+            <ThemeToggle label={t("theme.dark")} />
+        </li>
+        <li>
+            <a
+                class="lang-switch mono"
+                href={switchHref}
+                hreflang={otherLocale}
+                lang={otherLocale}
+                title={t("lang.switch")}
+                aria-label={`${t("lang.other")} – ${t("lang.switch")}`}
+            >
+                {t("lang.other")}
+            </a>
+        </li>
+    </ul>
+</nav>
+
+<style>
+    ul {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    nav a {
+        position: relative;
+        display: block;
+        padding: 0.4rem 0.75rem;
+        border-radius: 6px;
+        color: var(--ink-soft);
+        font-weight: 500;
+        font-size: 0.92rem;
+        text-decoration: none;
+    }
+    nav a:hover {
+        color: var(--ink);
+        background: color-mix(in srgb, var(--ink) 6%, transparent);
+    }
+    nav a[aria-current="page"] {
+        color: var(--ink);
+    }
+    nav a[aria-current="page"]::after {
+        content: "";
+        position: absolute;
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: -0.95rem;
+        height: 2px;
+        background: var(--accent);
+    }
+
+    /* Search: an icon button, sized like the theme toggle. */
+    nav .search-link {
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        margin-left: 0.25rem;
+        padding: 0;
+        border: 1px solid var(--line);
+    }
+    nav .search-link:hover {
+        border-color: var(--ink-soft);
+        background: transparent;
+    }
+    nav .search-link[aria-current="page"]::after {
+        display: none;
+    }
+
+    /* Language switcher */
+    nav .lang-switch {
+        margin-left: 0.5rem;
+        padding: 0.3rem 0.55rem;
+        border: 1px solid var(--line);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+    }
+    nav .lang-switch:hover {
+        border-color: var(--ink-soft);
+        background: transparent;
+    }
+
+    @media (max-width: 560px) {
+        nav a {
+            padding: 0.4rem 0.5rem;
+            font-size: 0.85rem;
+        }
+    }
+</style>

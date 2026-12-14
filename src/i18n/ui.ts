@@ -19,6 +19,11 @@ export function contactUrl(lang: Locale) {
     return url(lang === defaultLocale ? "/kontakt/" : `/${lang}/contact/`);
 }
 
+/** Search page URL for a locale. */
+export function searchUrl(lang: Locale) {
+    return url(lang === defaultLocale ? "/hladat/" : `/${lang}/search/`);
+}
+
 /** Home page URL for a locale. */
 export function homeUrl(lang: Locale) {
     return url(lang === defaultLocale ? "/" : `/${lang}/`);
@@ -33,6 +38,7 @@ const ui = {
         "nav.posts": "Články",
         "nav.about": "O mne",
         "nav.contact": "Kontakt",
+        "nav.search": "Hľadať",
         "lang.switch": "Switch to English",
         "lang.other": "EN",
         "theme.dark": "Tmavý režim",
@@ -48,6 +54,21 @@ const ui = {
         "notFound.text":
             "Odkaz, ktorý ste otvorili, je nefunkčný alebo stránka bola presunutá či odstránená.",
         "notFound.home": "Späť na úvod",
+
+        "search.title": "Hľadať",
+        "search.description": "Vyhľadávanie v článkoch.",
+        "search.lead":
+            "Hľadajte v názvoch, zhrnutiach aj v celom texte článkov. Diakritiku písať nemusíte a stačí aj začiatok slova.",
+        "search.label": "Hľadaný výraz",
+        "search.loading": "Načítavam…",
+        "search.error": "Vyhľadávanie sa nepodarilo načítať. Skúste obnoviť stránku.",
+        "search.missing.one": "Slovo {words} sa v článkoch nenachádza.",
+        "search.missing.few": "Slová {words} sa v článkoch nenachádzajú.",
+        "search.missing.other": "Slová {words} sa v článkoch nenachádzajú.",
+        "search.combination": "Žiadny článok neobsahuje všetky tieto slová naraz.",
+        "search.one": "{count} výsledok",
+        "search.few": "{count} výsledky",
+        "search.other": "{count} výsledkov",
 
         "contact.title": "Kontakt",
         "contact.description": "Napíšte mi správu cez kontaktný formulár.",
@@ -91,6 +112,7 @@ const ui = {
         "nav.posts": "Posts",
         "nav.about": "About",
         "nav.contact": "Contact",
+        "nav.search": "Search",
         "lang.switch": "Prepnúť do slovenčiny",
         "lang.other": "SK",
         "theme.dark": "Dark theme",
@@ -105,6 +127,21 @@ const ui = {
         "notFound.title": "Page not found",
         "notFound.text": "The link you followed is broken, or the page has been moved or removed.",
         "notFound.home": "Back home",
+
+        "search.title": "Search",
+        "search.description": "Search the posts.",
+        "search.lead":
+            "Search the titles, summaries and full text of the posts. You can leave out diacritics, and the start of a word is enough.",
+        "search.label": "Search term",
+        "search.loading": "Loading…",
+        "search.error": "Search could not be loaded. Try reloading the page.",
+        "search.missing.one": "No post contains the word {words}.",
+        "search.missing.few": "No post contains the words {words}.",
+        "search.missing.other": "No post contains the words {words}.",
+        "search.combination": "No post contains all of these words.",
+        "search.one": "{count} result",
+        "search.few": "{count} results",
+        "search.other": "{count} results",
 
         "contact.title": "Contact",
         "contact.description": "Send me a message through the contact form.",

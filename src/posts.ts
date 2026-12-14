@@ -1,6 +1,7 @@
 import type { Locale } from "./i18n/ui";
 import { localeFromPath, url } from "./i18n/ui";
 import { parseFrontmatterDate } from "./utils/date";
+import { toPlainText } from "./utils/search";
 
 interface PostFrontmatter {
     title: string;
@@ -13,6 +14,8 @@ interface PostFrontmatter {
 }
 
 interface Post {
+    /** Source file, relative to src/, e.g. `./pages/sci.mdx`. */
+    file: string;
     href: string;
     title: string;
     lang: string;
@@ -37,6 +40,7 @@ export function getPosts(locale: Locale): Post[] {
             const href = url(file.replace(/^\.\/pages/u, "").replace(/\.mdx?$/u, "/"));
             const { translation } = mod.frontmatter;
             return {
+                file,
                 href,
                 title: mod.frontmatter.title,
                 lang: mod.frontmatter.lang ?? "sk",
@@ -61,4 +65,30 @@ function parseUpdated(file: string, value: Date | string | undefined) {
     } catch (error) {
         throw new Error(message, { cause: error });
     }
+}
+
+/** A post in the search index of one locale. */
+export interface SearchDocument {
+    url: string;
+    title: string;
+    /** Language of the post content. */
+    lang: string;
+    summary: string;
+    text: string;
+}
+
+/** The posts listed on a locale's home page, with their text, for the search index. */
+export function getSearchDocuments(locale: Locale): SearchDocument[] {
+    const sources = import.meta.glob<string>("./pages/**/*.{md,mdx}", {
+        query: "?raw",
+        import: "default",
+        eager: true,
+    });
+    return getPosts(locale).map((post) => ({
+        url: post.href,
+        title: post.title,
+        lang: post.lang,
+        summary: post.summary[locale] ?? "",
+        text: toPlainText(sources[post.file] ?? ""),
+    }));
 }
