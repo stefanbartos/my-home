@@ -1,6 +1,6 @@
 ---
 import Default from "../layouts/Default.astro";
-import SearchIcon from "./SearchIcon.astro";
+import Input from "./ui/Input.astro";
 import type { Locale } from "../i18n/ui";
 import { languageName, searchUrl, url, useTranslations } from "../i18n/ui";
 
@@ -43,13 +43,11 @@ const config = {
     <p class="search-lead">{t("search.lead")}</p>
 
     <form class="search-form" role="search" data-config={JSON.stringify(config)}>
-        <label class="visually-hidden" for="search-query">
-            {t("search.label")}
-        </label>
-        <SearchIcon class="search-icon" />
-        <input
+        <Input
             id="search-query"
-            class="search-input"
+            label={t("search.label")}
+            hideLabel
+            icon="search"
             type="search"
             name="q"
             autocomplete="off"
@@ -98,7 +96,7 @@ const config = {
     type Search = (query: string) => Promise<SearchResult>;
 
     const form = document.querySelector<HTMLFormElement>(".search-form");
-    const input = document.querySelector<HTMLInputElement>(".search-input");
+    const input = document.querySelector<HTMLInputElement>("#search-query");
     const status = document.querySelector<HTMLElement>(".search-status");
     const list = document.querySelector<HTMLOListElement>(".search-results");
 
@@ -275,34 +273,7 @@ const config = {
         color: var(--ink-soft);
     }
     .search-form {
-        position: relative;
         margin: 1.5rem 0 1rem;
-    }
-    .search-form :global(.search-icon) {
-        position: absolute;
-        top: 50%;
-        left: 1rem;
-        width: 1.1rem;
-        height: 1.1rem;
-        color: var(--ink-soft);
-        transform: translateY(-50%);
-        pointer-events: none;
-    }
-    .search-input {
-        width: 100%;
-        padding: 0.6rem 1rem 0.6rem 2.75rem;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        background: var(--bg-raised);
-        color: var(--ink);
-        font: inherit;
-    }
-    .search-input::placeholder {
-        color: var(--ink-soft);
-        opacity: 1;
-    }
-    .search-input:hover {
-        border-color: var(--ink-soft);
     }
 
     .search-status {
