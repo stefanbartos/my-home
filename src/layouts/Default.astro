@@ -4,13 +4,12 @@ import type { MarkdownHeading } from "astro";
 import { Font } from "astro:assets";
 import Topo from "../components/Topo.astro";
 import Toc from "../components/Toc.astro";
-import ThemeToggle from "../components/ThemeToggle.astro";
-import SearchIcon from "../components/icons/SearchIcon.astro";
+import SiteNav from "../components/SiteNav.astro";
 import Lightbox from "../components/Lightbox.astro";
 import CodeCopy from "../components/CodeCopy.astro";
 import themeInit from "../scripts/theme-init.js?raw";
 import type { Locale } from "../i18n/ui";
-import { contactUrl, homeUrl, localeFromPath, searchUrl, url, useTranslations } from "../i18n/ui";
+import { contactUrl, homeUrl, localeFromPath, url, useTranslations } from "../i18n/ui";
 import { currentYear, formatDate, isoDate, parseFrontmatterDate } from "../utils/date";
 
 interface Props {
@@ -51,14 +50,6 @@ const alternate =
 const updated =
     frontmatter?.updated === undefined ? null : parseFrontmatterDate(frontmatter.updated);
 const switchHref = alternate ?? homeUrl(otherLocale);
-
-const home = homeUrl(locale);
-const nav = [
-    { href: `${home}#posts`, label: t("nav.posts") },
-    { href: `${home}#about`, label: t("nav.about") },
-    { href: contactUrl(locale), label: t("nav.contact") },
-];
-const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
@@ -123,46 +114,7 @@ const currentPath = Astro.url.pathname;
                 </span>
                 <span class="brand-name">Štefan Bartoš</span>
             </a>
-            <nav aria-label={t("nav.label")}>
-                <ul>
-                    {nav.map((item) => (
-                        <li>
-                            <a
-                                href={item.href}
-                                aria-current={item.href === currentPath ? "page" : undefined}
-                            >
-                                {item.label}
-                            </a>
-                        </li>
-                    ))}
-                    <li>
-                        <a
-                            class="search-link"
-                            href={searchUrl(locale)}
-                            aria-label={t("nav.search")}
-                            title={t("nav.search")}
-                            aria-current={searchUrl(locale) === currentPath ? "page" : undefined}
-                        >
-                            <SearchIcon />
-                        </a>
-                    </li>
-                    <li>
-                        <ThemeToggle label={t("theme.dark")} />
-                    </li>
-                    <li>
-                        <a
-                            class="lang-switch mono"
-                            href={switchHref}
-                            hreflang={otherLocale}
-                            lang={otherLocale}
-                            title={t("lang.switch")}
-                            aria-label={`${t("lang.other")} – ${t("lang.switch")}`}
-                        >
-                            {t("lang.other")}
-                        </a>
-                    </li>
-                </ul>
-            </nav>
+            <SiteNav locale={locale} switchHref={switchHref} />
         </header>
 
         <main id="obsah" class:list={[wide ? "wide" : "prose"]}>
@@ -262,73 +214,6 @@ const currentPath = Astro.url.pathname;
         letter-spacing: 0.02em;
     }
 
-    .site-header ul {
-        display: flex;
-        align-items: center;
-        gap: 0.25rem;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-    .site-header nav a {
-        position: relative;
-        display: block;
-        padding: 0.4rem 0.75rem;
-        border-radius: 6px;
-        color: var(--ink-soft);
-        font-weight: 500;
-        font-size: 0.92rem;
-        text-decoration: none;
-    }
-    .site-header nav a:hover {
-        color: var(--ink);
-        background: color-mix(in srgb, var(--ink) 6%, transparent);
-    }
-    .site-header nav a[aria-current="page"] {
-        color: var(--ink);
-    }
-    .site-header nav a[aria-current="page"]::after {
-        content: "";
-        position: absolute;
-        left: 0.75rem;
-        right: 0.75rem;
-        bottom: -0.95rem;
-        height: 2px;
-        background: var(--accent);
-    }
-
-    /* Search: an icon button, sized like the theme toggle. */
-    .site-header nav .search-link {
-        display: grid;
-        place-items: center;
-        width: 2rem;
-        height: 2rem;
-        margin-left: 0.25rem;
-        padding: 0;
-        border: 1px solid var(--line);
-    }
-    .site-header nav .search-link:hover {
-        border-color: var(--ink-soft);
-        background: transparent;
-    }
-    .site-header nav .search-link[aria-current="page"]::after {
-        display: none;
-    }
-
-    /* Language switcher */
-    .site-header nav .lang-switch {
-        margin-left: 0.5rem;
-        padding: 0.3rem 0.55rem;
-        border: 1px solid var(--line);
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-    }
-    .site-header nav .lang-switch:hover {
-        border-color: var(--ink-soft);
-        background: transparent;
-    }
-
     @media (max-width: 560px) {
         /* Hidden visually only: it stays the link's accessible name. */
         .brand-name {
@@ -338,10 +223,6 @@ const currentPath = Astro.url.pathname;
             overflow: hidden;
             clip-path: inset(50%);
             white-space: nowrap;
-        }
-        .site-header nav a {
-            padding: 0.4rem 0.5rem;
-            font-size: 0.85rem;
         }
     }
 
