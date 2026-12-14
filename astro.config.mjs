@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, sharpImageService } from "astro/config";
+import { defineConfig, fontProviders, sharpImageService } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { createHash } from "node:crypto";
@@ -11,9 +11,69 @@ const themeInit = readFileSync(new URL("src/scripts/theme-init.js", import.meta.
 /** @type {`sha256-${string}`} */
 const themeInitHash = `sha256-${createHash("sha256").update(themeInit).digest("base64")}`;
 
+// Self-hosted variable fonts from the @fontsource-variable packages, Latin and
+// Latin Extended (Slovak and Czech diacritics) only. Default.astro preloads the
+// text fonts, so they are usually ready before the first paint. On a slow
+// connection the "Inter fallback" faces from global.css stand in for them:
+// Arial scaled to Inter's metrics, so the swap barely moves the text. Astro's
+// own optimizedFallbacks is off, because its single Arial face covers every
+// weight with Arial Regular and headings would render thin.
+/** @typedef {ReturnType<typeof fontProviders.local>} LocalFontProvider */
+/** @typedef {NonNullable<import("astro").AstroUserConfig<never, never, [LocalFontProvider]>["fonts"]>[0]} LocalFontFamily */
+/** @typedef {LocalFontFamily["options"]["variants"][number]} LocalFontVariant */
+/**
+ * @param {string} name Font family name.
+ * @param {string} pkg Package name without the @fontsource-variable/ scope.
+ * @param {string} weight Weight range of the variable font.
+ * @param {string[]} fallbacks Fonts to use until the font loads.
+ * @returns {LocalFontFamily}
+ */
+const variableFont = (name, pkg, weight, fallbacks) => {
+    const dir = new URL(`node_modules/@fontsource-variable/${pkg}/`, import.meta.url);
+    /** @type {Record<string, string>} */
+    const unicodeRanges = JSON.parse(readFileSync(new URL("unicode.json", dir), "utf8"));
+    /** @param {string} subset @returns {LocalFontVariant} */
+    const variant = (subset) => ({
+        weight,
+        style: "normal",
+        src: [new URL(`files/${pkg}-${subset}-wght-normal.woff2`, dir)],
+        unicodeRange: [unicodeRanges[subset]],
+    });
+    return {
+        provider: fontProviders.local(),
+        name,
+        cssVariable: `--font-${pkg}`,
+        fallbacks,
+        optimizedFallbacks: false,
+        options: { variants: [variant("latin"), variant("latin-ext")] },
+    };
+};
+
 export default defineConfig({
     site: "https://stefanbartos.github.io",
     base: "/my-home",
+    fonts: [
+        variableFont("Inter Variable", "inter", "100 900", [
+            "Inter fallback",
+            "ui-sans-serif",
+            "system-ui",
+            "-apple-system",
+            "Segoe UI",
+            "sans-serif",
+        ]),
+        variableFont("Inter Tight Variable", "inter-tight", "100 900", [
+            "Inter Tight fallback",
+            "ui-sans-serif",
+            "system-ui",
+            "sans-serif",
+        ]),
+        variableFont("JetBrains Mono Variable", "jetbrains-mono", "100 800", [
+            "ui-monospace",
+            "SFMono-Regular",
+            "Menlo",
+            "monospace",
+        ]),
+    ],
     integrations: [
         mdx(),
         // Keep the 404 pages out of the sitemap (/404.html is skipped already).

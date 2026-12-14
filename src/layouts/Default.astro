@@ -1,9 +1,7 @@
 ---
-import "@fontsource-variable/inter/index.css";
-import "@fontsource-variable/inter-tight/index.css";
-import "@fontsource-variable/jetbrains-mono/index.css";
 import "../styles/global.css";
 import type { MarkdownHeading } from "astro";
+import { Font } from "astro:assets";
 import Topo from "../components/Topo.astro";
 import Toc from "../components/Toc.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
@@ -67,6 +65,10 @@ const currentPath = Astro.url.pathname;
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <!-- Every page shows both text fonts above the fold; the mono font is only for code. -->
+        <Font cssVariable="--font-inter" preload />
+        <Font cssVariable="--font-inter-tight" preload />
+        <Font cssVariable="--font-jetbrains-mono" />
         <meta name="description" content={description} />
         <!-- "light dark" follows the system; the inline script applies a saved override. -->
         <meta name="color-scheme" content="light dark" />
