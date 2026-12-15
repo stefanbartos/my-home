@@ -48,8 +48,19 @@ jobs:
 
       # Checks the registry signatures and provenance attestations of the
       # installed packages, so a tarball that wasn't signed by the registry fails.
+      # The registry's attestations endpoint sometimes answers with a plain
+      # "OK" instead of JSON (FETCH_ERROR), so retry a few times. A real
+      # signature mismatch fails every attempt, so retrying doesn't hide it.
       - name: Verify package signatures
-        run: npm audit signatures
+        run: |
+          for attempt in 1 2 3; do
+            npm audit signatures && exit 0
+            if [ "$attempt" -lt 3 ]; then
+              echo "::warning::npm audit signatures failed (attempt $attempt of 3), retrying"
+              sleep $((attempt * 15))
+            fi
+          done
+          exit 1
 
       # On failure, format the files and print the diff so the log shows
       # what needs to change.
