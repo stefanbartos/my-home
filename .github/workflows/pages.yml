@@ -38,6 +38,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # npm ci installs from the lockfile without checking peer dependencies,
+      # so a Dependabot bump could break a local `npm install` (ERESOLVE)
+      # while CI stayed green. npm ls fails on any invalid or missing
+      # dependency, and the script checks that every pair of direct
+      # dependencies linked as peers is in one Dependabot group.
+      - name: Check dependencies
+        run: npm run check:deps
+
       # Every package must be pinned by a SHA-512 hash. Packages published
       # before ~2017 can bring weak sha1- integrity entries into the lockfile.
       - name: Check lockfile hashes

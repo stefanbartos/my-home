@@ -18,7 +18,8 @@
     "prepare": "lefthook install",
     "test": "vitest run",
     "lighthouse": "rm -rf .lighthouseci && mkdir -p .lighthouseci/site && cp -R dist .lighthouseci/site/my-home && lhci autorun",
-    "check:images": "node scripts/check-image-metadata.ts"
+    "check:images": "node scripts/check-image-metadata.ts",
+    "check:deps": "npm ls --all > /dev/null && node scripts/check-dependabot-groups.ts"
   },
   "repository": {
     "type": "git",
@@ -57,7 +58,8 @@
     "playwright": "^1.65.1",
     "sharp": "^0.35.6",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "basic-ftp": "^6.2.4"

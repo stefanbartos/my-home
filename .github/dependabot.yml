@@ -17,11 +17,18 @@ updates:
     # is likely caught and pulled first.
     cooldown:
       default-days: 7
+    # A package and its peer dependencies must be in the same group, so they
+    # are bumped together and npm install keeps resolving.
+    # scripts/check-dependabot-groups.ts (npm run check:deps) checks this.
     groups:
       astro:
         patterns:
           - "astro"
           - "@astrojs/*"
+          # Peer of oxfmt (@astrojs/compiler-rs).
+          - "oxfmt"
+          # Peer of @astrojs/check.
+          - "typescript"
     ignore:
       # TypeScript 7 is the native (Go) rewrite; stay on 6.x until the
       # tooling (astro check) supports it.
