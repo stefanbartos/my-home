@@ -49,6 +49,7 @@ const ui = {
         "code.copy": "Kopírovať kód",
         "code.copied": "Skopírované",
         updated: "Naposledy upravené",
+        tripDate: "Výlet z",
 
         "notFound.title": "Stránka sa nenašla",
         "notFound.text":
@@ -123,6 +124,7 @@ const ui = {
         "code.copy": "Copy code",
         "code.copied": "Copied",
         updated: "Last updated",
+        tripDate: "Trip on",
 
         "notFound.title": "Page not found",
         "notFound.text": "The link you followed is broken, or the page has been moved or removed.",

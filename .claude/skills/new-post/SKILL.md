@@ -15,6 +15,7 @@ Work these out from the request and ask only for what's missing:
 - **Language (`lang`):** the language the content is written in: usually `sk` or `cs`, sometimes `en` (`favicons.md`, `frontend-best-practices.mdx`). Write the whole page in that language.
 - **Title:** in the content language, with diacritics.
 - **Summary:** one sentence in Slovak (`summary.sk`) and one in English (`summary.en`), in both cases regardless of `lang`.
+- **Trip date (`tripDate`):** only for trip reports (hikes, via ferratas, climbing, mountaineering): the day the trip happened, or its first day, as `YYYY-MM-DD`. Ask for it if the request doesn't say. Leave it out for reference pages.
 - **Table of contents:** add `toc: true` for long reference pages with many `##` sections (like `sci.mdx`). Leave it out for short pages and blog-style posts.
 
 ## 2. Pick the file type
@@ -30,6 +31,7 @@ layout: ../layouts/Default.astro
 title: Prechod Malej Fatry
 lang: sk
 updated: YYYY-MM-DD
+tripDate: YYYY-MM-DD
 summary:
   sk: Jedna veta po slovensky.
   en: One sentence in English.
@@ -41,7 +43,7 @@ import img_example from "../assets/images/<slug>-example.jpg";
 # Prechod Malej Fatry
 ```
 
-- Set `updated` to today's date (`date +%F`). The build fails without it.
+- Set `updated` to today's date (`date +%F`). The build fails without it. Drop `tripDate` if the page isn't a trip report.
 - Start the body with exactly one `#` heading (usually the title), then `##` and `###` with no skipped levels.
 - Import only the components the page actually uses, from `../components/ui/`:
   - `Img`: `<Img src={img_x} alt="…" caption="…" />`. `alt` is required and written in the page's language. `caption` is optional and visible.

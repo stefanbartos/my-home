@@ -20,6 +20,8 @@ interface Props {
         toc?: boolean;
         /** Date of the last content edit (YAML parses `2026-11-19` as a Date). */
         updated?: Date | string;
+        /** Day the trip happened, for trip reports (YAML parses `2026-09-11` as a Date). */
+        tripDate?: Date | string;
         /** Path of this page in the other locale, e.g. `translation: /en/mala-fatra/`. */
         translation?: string;
     };
@@ -49,6 +51,8 @@ const alternate =
     (frontmatter?.translation === undefined ? undefined : url(frontmatter.translation));
 const updated =
     frontmatter?.updated === undefined ? null : parseFrontmatterDate(frontmatter.updated);
+const tripDate =
+    frontmatter?.tripDate === undefined ? null : parseFrontmatterDate(frontmatter.tripDate);
 const switchHref = alternate ?? homeUrl(otherLocale);
 ---
 
@@ -125,10 +129,20 @@ const switchHref = alternate ?? homeUrl(otherLocale);
             )}
             {frontmatter?.toc && <Toc headings={headings} lang={lang} />}
             <slot />
-            {updated && (
-                <p class="page-updated" lang={locale}>
-                    {t("updated")}{" "}
-                    <time datetime={isoDate(updated)}>{formatDate(locale, updated)}</time>
+            {(tripDate || updated) && (
+                <p class="page-meta" lang={locale}>
+                    {tripDate && (
+                        <span>
+                            {t("tripDate")}{" "}
+                            <time datetime={isoDate(tripDate)}>{formatDate(locale, tripDate)}</time>
+                        </span>
+                    )}
+                    {updated && (
+                        <span>
+                            {t("updated")}{" "}
+                            <time datetime={isoDate(updated)}>{formatDate(locale, updated)}</time>
+                        </span>
+                    )}
                 </p>
             )}
         </main>
@@ -238,7 +252,10 @@ const switchHref = alternate ?? homeUrl(otherLocale);
         -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent);
     }
 
-    .page-updated {
+    .page-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.5rem;
         margin-top: 3rem;
         padding-top: 1rem;
         border-top: 1px solid var(--line);
