@@ -75,8 +75,9 @@ jobs:
       - name: Check code with fallow
         run: npm run lint:fallow
 
-      # TypeScript errors in .astro, .ts and type-checked .mjs files.
-      - name: Type-check with astro check
+      # TypeScript errors in .astro, .ts and type-checked .mjs files (tsc 7
+      # with the Astro content mapper).
+      - name: Type-check with tsc
         run: npm run check
 
       # Warns about EXIF/XMP/IPTC metadata (e.g. GPS) in src/assets/images.

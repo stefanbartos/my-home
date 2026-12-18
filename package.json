@@ -13,7 +13,7 @@
     "format:check": "oxfmt --check",
     "lint": "oxlint --deny-warnings",
     "lint:fallow": "fallow --fail-on-issues",
-    "check": "astro check",
+    "check": "astro sync && tsc --noEmit --runExternalCode",
     "check:a11y": "node scripts/check-a11y.ts",
     "prepare": "lefthook install",
     "test": "vitest run",
@@ -45,9 +45,9 @@
     "lefthook": false
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
     "@astrojs/compiler-rs": "^0.5.3",
     "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/ts-content-mapper": "^0.2.1",
     "@axe-core/playwright": "^4.14.0",
     "@lhci/cli": "^0.17.0",
     "fallow": "^3.53.0",
@@ -56,7 +56,7 @@
     "oxlint": "^1.95.0",
     "playwright": "^1.65.1",
     "sharp": "^0.35.6",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "overrides": {
