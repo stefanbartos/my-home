@@ -18,7 +18,7 @@ const DIST = new URL("../dist/", import.meta.url);
 const BASE = "/my-home/";
 const SCHEMES = ["light", "dark"] as const;
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
-// Third-party content we can't fix (and that would need the network).
+// Third-party content we can't fix. Its requests are blocked too (newContext).
 const EXCLUDE = [".youtube iframe", ".mapy iframe"];
 
 async function htmlPages(dir: string): Promise<string[]> {
@@ -61,6 +61,20 @@ const server = await preview({ logLevel: "error", server: { port: 4329 } });
 const origin = `http://localhost:${server.port}`;
 const browser = await chromium.launch();
 
+/**
+ * A context for one colour scheme that only loads the site itself. Excluding
+ * the embeds from axe doesn't stop Chromium from downloading and running the
+ * YouTube players and maps, which made the check several times slower.
+ */
+async function newContext(colorScheme: (typeof SCHEMES)[number]) {
+    const context = await browser.newContext({ colorScheme });
+    await context.route(
+        (url) => url.hostname !== "localhost",
+        (route) => route.abort(),
+    );
+    return context;
+}
+
 /** Checks one page in one colour scheme; returns its violation count and report. */
 async function checkPage(context: BrowserContext, colorScheme: string, path: string) {
     const page = await context.newPage();
@@ -90,7 +104,7 @@ try {
     const contexts = await Promise.all(
         SCHEMES.map(async (scheme) => ({
             scheme,
-            context: await browser.newContext({ colorScheme: scheme }),
+            context: await newContext(scheme),
         })),
     );
     const results = await Promise.all(
