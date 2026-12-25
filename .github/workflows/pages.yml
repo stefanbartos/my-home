@@ -36,7 +36,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --prefer-offline --no-audit --no-fund
 
       # Every package must be pinned by a SHA-512 hash. Packages published
       # before ~2017 can bring weak sha1- integrity entries into the lockfile.
@@ -161,7 +161,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --prefer-offline --no-audit --no-fund
 
       # Same cache as the build job, but only restored: build saves it, and
       # two jobs saving the same key at once would race.
