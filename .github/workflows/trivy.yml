@@ -50,7 +50,7 @@ jobs:
           limit-severities-for-sarif: true
           exit-code: "1"
           # Pin the tool too, so a new release can't change what runs here.
-          version: v0.76.2
+          version: v0.77.0
 
       - name: Upload results to code scanning
         if: ${{ !cancelled() }}
