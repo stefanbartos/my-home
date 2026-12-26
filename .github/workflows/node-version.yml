@@ -1,10 +1,13 @@
 name: Node.js version
 
 # Dependabot can't update .node-version, so this checks it once a week
-# against the Node.js releases. When a newer release of the pinned major
-# line, or a newer LTS major, is out, it opens an issue (one at a time).
-# An issue rather than a PR: a PR opened with GITHUB_TOKEN wouldn't run
-# the pages.yml checks.
+# against the Node.js releases. A newer release of the pinned major line gets
+# a PR. A newer LTS major gets an issue instead, because the tooling has to
+# support it first.
+#
+# The PR is opened with GITHUB_TOKEN, so its checks wait until someone selects
+# "Approve workflows to run" in the PR. It also needs the repository setting
+# "Allow GitHub Actions to create and approve pull requests".
 on:
   schedule:
     - cron: "0 6 * * 1"
@@ -20,8 +23,9 @@ jobs:
       group: ${{ github.workflow }}
       cancel-in-progress: true
     permissions:
-      contents: read
+      contents: write # create the update branch
       issues: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,6 +34,7 @@ jobs:
       - name: Check for a newer Node.js release
         env:
           GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.repository.default_branch }}
         run: |
           current=$(tr -d 'v[:space:]' < .node-version)
           major=${current%%.*}
@@ -45,23 +50,55 @@ jobs:
           lts=$(jq -r 'map(select(.lts != false)) | last | .version | ltrimstr("v")' <<< "$releases")
           echo "Pinned: $current, latest $major.x: $latest, latest LTS: $lts"
 
-          notes=()
-          if [ "$latest" != "$current" ]; then
-            notes+=("- Node.js $latest is out in the $major.x line: https://nodejs.org/en/blog/release/v$latest")
-          fi
           if [ "${lts%%.*}" -gt "$major" ]; then
-            notes+=("- A newer LTS major is out: Node.js $lts. Check that the tooling supports it before moving.")
+            title="Move to Node.js ${lts%%.*} LTS"
+            open=$(gh issue list --state open --search "in:title \"$title\"" --json title \
+              --jq "map(select(.title == \"$title\")) | length")
+            if [ "$open" = "0" ]; then
+              gh issue create --title "$title" --body "$(printf '%s\n' \
+                "\`.node-version\` pins Node.js $current, and a newer LTS major is out: Node.js $lts." "" \
+                "Check that the tooling supports it, then update \`.node-version\`.")"
+            else
+              echo "An issue for Node.js ${lts%%.*} is already open."
+            fi
           fi
-          if [ ${#notes[@]} -eq 0 ]; then
+
+          if [ "$latest" = "$current" ]; then
             echo "Up to date."; exit 0
           fi
 
-          title="Update Node.js (pinned $current)"
-          open=$(gh issue list --state open --search "in:title \"$title\"" --json title \
-            --jq "map(select(.title == \"$title\")) | length")
-          if [ "$open" != "0" ]; then
-            echo "An issue is already open."; exit 0
+          # Closed PRs count too, so a version that was turned down isn't
+          # proposed again. PRs from forks don't count.
+          branch="chore/node-$latest"
+          known=$(gh pr list --state all --head "$branch" --json isCrossRepository \
+            --jq 'map(select(.isCrossRepository | not)) | length')
+          if [ "$known" != "0" ]; then
+            echo "A PR for Node.js $latest already exists."; exit 0
           fi
-          body=$(printf '%s\n' "\`.node-version\` pins Node.js $current." "" "${notes[@]}" "" \
-            "Update \`.node-version\`; CI reads it through \`node-version-file\`.")
-          gh issue create --title "$title" --body "$body"
+
+          # Commit through the API: no git credentials in the checkout, and
+          # GitHub signs the commit. A branch without a PR is left over from
+          # a failed run, so start it again.
+          repo="repos/$GITHUB_REPOSITORY"
+          if gh api "$repo/branches/$branch" --silent 2>/dev/null; then
+            gh api -X DELETE "$repo/git/refs/heads/$branch"
+          fi
+          sha=$(gh api "$repo/git/ref/heads/$BASE" --jq .object.sha)
+          gh api "$repo/git/refs" -f ref="refs/heads/$branch" -f sha="$sha" --silent
+          title="Update Node.js from $current to $latest"
+          blob=$(gh api "$repo/contents/.node-version?ref=$branch" --jq .sha)
+          gh api -X PUT "$repo/contents/.node-version" -f message="$title" -f branch="$branch" \
+            -f sha="$blob" -f content="$(printf '%s\n' "$latest" | base64)" --silent
+          url=$(gh pr create --base "$BASE" --head "$branch" --title "$title" --body "$(printf '%s\n' \
+            "Updates \`.node-version\` from $current to $latest." "" \
+            "Release notes: https://nodejs.org/en/blog/release/v$latest" "" \
+            "Select **Approve workflows to run** below to start the checks.")")
+          echo "Opened $url"
+
+          # Close this workflow's PRs for older versions.
+          gh pr list --state open --json number,headRefName,isCrossRepository,author |
+            jq -r --arg b "$branch" '.[] | select((.isCrossRepository | not) and .author.is_bot
+              and (.headRefName | startswith("chore/node-")) and .headRefName != $b) | .number' |
+            while read -r number; do
+              gh pr close "$number" --delete-branch --comment "Superseded by $url"
+            done
