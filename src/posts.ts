@@ -9,6 +9,8 @@ interface PostFrontmatter {
     summary?: Partial<Record<Locale, string>>;
     /** Date of the last content edit, e.g. `updated: 2026-11-19` (YAML parses it as a Date). */
     updated?: Date | string;
+    /** Day the trip happened, for trip reports, e.g. `tripDate: 2026-09-11`. */
+    tripDate?: Date | string;
     /** Path of the same post in the other locale, e.g. `translation: /en/mala-fatra/`. */
     translation?: string;
 }
@@ -21,6 +23,7 @@ interface Post {
     lang: string;
     summary: Partial<Record<Locale, string>>;
     updated: Date;
+    tripDate?: Date;
     /** Locale of the site chrome the post is published under. */
     locale: Locale;
     /** URL of the same post in the other locale, if it has a translation. */
@@ -38,14 +41,15 @@ export function getPosts(locale: Locale): Post[] {
     return Object.entries(modules)
         .map(([file, mod]): Post => {
             const href = url(file.replace(/^\.\/pages/u, "").replace(/\.mdx?$/u, "/"));
-            const { translation } = mod.frontmatter;
+            const { translation, tripDate } = mod.frontmatter;
             return {
                 file,
                 href,
                 title: mod.frontmatter.title,
                 lang: mod.frontmatter.lang ?? "sk",
                 summary: mod.frontmatter.summary ?? {},
-                updated: parseUpdated(file, mod.frontmatter.updated),
+                updated: parseDate(file, "updated", mod.frontmatter.updated),
+                tripDate: parseTripDate(file, tripDate),
                 locale: localeFromPath(href),
                 translation: translation === undefined ? undefined : url(translation),
             };
@@ -54,9 +58,9 @@ export function getPosts(locale: Locale): Post[] {
         .toSorted((a, b) => a.title.localeCompare(b.title));
 }
 
-/** Fails the build when a page has no valid `updated` date in its front matter. */
-function parseUpdated(file: string, value: Date | string | undefined) {
-    const message = `${file}: front matter needs a valid \`updated: YYYY-MM-DD\` date`;
+/** Fails the build when a page has no valid `updated` date, or an invalid `tripDate`. */
+function parseDate(file: string, field: string, value: Date | string | undefined) {
+    const message = `${file}: front matter needs a valid \`${field}: YYYY-MM-DD\` date`;
     if (value === undefined) {
         throw new Error(message);
     }
@@ -65,6 +69,11 @@ function parseUpdated(file: string, value: Date | string | undefined) {
     } catch (error) {
         throw new Error(message, { cause: error });
     }
+}
+
+/** `tripDate` is optional: only trip reports have one. */
+function parseTripDate(file: string, value: Date | string | undefined) {
+    return value === undefined ? undefined : parseDate(file, "tripDate", value);
 }
 
 /** A post in the search index of one locale. */
