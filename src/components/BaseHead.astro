@@ -1,0 +1,78 @@
+---
+/**
+ * Everything inside <head>: fonts, theme setup, description, link previews,
+ * language alternates, icons, title and the page-view counter.
+ */
+import { Font } from "astro:assets";
+import SocialMeta from "./SocialMeta.astro";
+import themeInit from "../scripts/theme-init.js?raw";
+import type { Locale } from "../i18n/ui";
+import { url } from "../i18n/ui";
+
+interface Props {
+    /** Full document title, with the site name. */
+    title: string;
+    /** Page title without the site name; the home page has none. */
+    pageTitle?: string;
+    description: string;
+    /** Language of the page content. */
+    lang: string;
+    /** UI locale. */
+    locale: Locale;
+    /** URL of this page in the other locale, if a translation exists. */
+    alternate?: string;
+    updated: Date | null;
+    /** Markdown pages are articles, the rest are website pages. */
+    isPost: boolean;
+}
+
+const { title, pageTitle, description, lang, locale, alternate, updated, isPost } = Astro.props;
+const otherLocale: Locale = locale === "sk" ? "en" : "sk";
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- Every page shows both text fonts above the fold; the mono font is only for code. -->
+<Font cssVariable="--font-inter" preload />
+<Font cssVariable="--font-inter-tight" preload />
+<Font cssVariable="--font-jetbrains-mono" />
+<meta name="description" content={description} />
+<!-- "light dark" follows the system; the inline script applies a saved override. -->
+<meta name="color-scheme" content="light dark" />
+<script is:inline set:html={themeInit}></script>
+<SocialMeta
+    title={pageTitle}
+    description={description}
+    lang={lang}
+    locale={locale}
+    updated={updated}
+    isPost={isPost}
+/>
+<meta name="theme-color" content="#f8f7f4" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)" />
+{alternate && (
+    <>
+        <link rel="alternate" hreflang={locale} href={new URL(Astro.url.pathname, Astro.site)} />
+        <link rel="alternate" hreflang={otherLocale} href={new URL(alternate, Astro.site)} />
+    </>
+)}
+<link rel="sitemap" href={url("/sitemap-index.xml")} />
+<link rel="icon" href={url("/favicon.ico")} sizes="32x32" />
+<link rel="icon" href={url("/favicon.svg")} type="image/svg+xml" />
+<link rel="apple-touch-icon" href={url("/apple-touch-icon.png")} />
+<title>{title}</title>
+<!--
+    GoatCounter: cookieless page-view stats; it ignores localhost by default.
+    Load the versioned script with Subresource Integrity, so the browser
+    refuses it if gc.zgo.at ever serves different code. The hash is the one
+    published at https://www.goatcounter.com/help/countjs-versions. Update
+    both the version and the hash together.
+-->
+<script
+    is:inline
+    data-goatcounter="https://stefanbartos.goatcounter.com/count"
+    async
+    src="https://gc.zgo.at/count.v4.js"
+    crossorigin="anonymous"
+    integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"
+></script>

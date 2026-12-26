@@ -1,5 +1,5 @@
 // Apply a saved light/dark override before first paint (see ThemeToggle.astro).
-// Rendered inline by Default.astro, right after <meta name="color-scheme">, which
+// Rendered inline by BaseHead.astro, right after <meta name="color-scheme">, which
 // global.css maps to the CSS color-scheme property. astro.config.mjs hashes this
 // file for the CSP.
 try {
