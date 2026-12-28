@@ -22,6 +22,8 @@ updates:
         patterns:
           - "astro"
           - "@astrojs/*"
+          # oxfmt has @astrojs/compiler-rs as a peer dependency.
+          - "oxfmt"
     ignore:
       # TypeScript 7 is the native (Go) rewrite; stay on 6.x until the
       # tooling (astro check) supports it.
