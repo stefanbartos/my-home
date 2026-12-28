@@ -38,6 +38,10 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
 
+      # npm ci skips the peer dependency check that npm install does.
+      - name: Check dependency tree
+        run: npm ls --all > /dev/null
+
       # Every package must be pinned by a SHA-512 hash. Packages published
       # before ~2017 can bring weak sha1- integrity entries into the lockfile.
       - name: Check lockfile hashes
