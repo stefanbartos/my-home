@@ -39,9 +39,15 @@ const posts = getPosts(locale);
                         <span class="post-summary">{post.summary[locale]}</span>
                     )}
                     <span class="post-meta">
-                        <time datetime={isoDate(post.updated)}>
-                            {t("updated")} {formatDate(locale, post.updated)}
-                        </time>
+                        {post.tripDate ? (
+                            <time datetime={isoDate(post.tripDate)}>
+                                {t("tripDate")} {formatDate(locale, post.tripDate)}
+                            </time>
+                        ) : (
+                            <time datetime={isoDate(post.updated)}>
+                                {t("updated")} {formatDate(locale, post.updated)}
+                            </time>
+                        )}
                         {post.lang !== locale && (
                             <span class="post-lang">{languageName(locale, post.lang)}</span>
                         )}
