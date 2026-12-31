@@ -2,7 +2,7 @@
 layout: ../layouts/Default.astro
 title: Frontend Best Practices
 lang: en
-updated: 2026-12-13
+updated: 2026-12-31
 summary:
   sk: Čo nastaviť v každom frontend projekte – bezpečnosť a aktualizácie závislostí, CI, zdravie kódu a coding agenti.
   en: What to set up in every frontend project – dependency security and updates, CI, code health and coding agents.
@@ -98,11 +98,11 @@ import { url as siteUrl } from "../i18n/ui";
 
 ## Code health
 
-- **Run [fallow](https://fallow.tools/docs) in CI.** Unused files, exports and dependencies pile up quietly as code changes, and nothing in a normal build fails because of them. fallow finds them, along with copy-pasted code and overly complex functions, in one fast pass with no config for most frameworks. Pass `--fail-on-issues` so findings fail the build. Without it, fallow always exits 0.
+- **Run [fallow](https://fallow.tools/docs) in CI.** Unused files, exports and dependencies pile up quietly as code changes, and nothing in a normal build fails because of them. fallow finds them, along with copy-pasted code and overly complex functions, in one fast pass with no config for most frameworks. Pass `--fail-on-findings` so every finding fails the build. Without it, some findings, such as overly complex functions, are only warnings and fallow still exits 0.
 
   ```json
   "scripts": {
-    "lint:fallow": "fallow --fail-on-issues"
+    "lint:fallow": "fallow --fail-on-findings"
   }
   ```
 
