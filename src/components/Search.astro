@@ -264,6 +264,10 @@ const config = {
         if (initial) {
             input.value = initial;
             void show(initial);
+        } else if (document.activeElement === document.body) {
+            // Ready to type. Not with a query in the URL, where the results come
+            // first, and not if the visitor has already focused something else.
+            input.focus();
         }
     }
 </script>
