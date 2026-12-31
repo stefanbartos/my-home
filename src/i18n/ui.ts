@@ -48,6 +48,9 @@ const ui = {
         "lightbox.next": "Ďalší obrázok",
         "code.copy": "Kopírovať kód",
         "code.copied": "Skopírované",
+        "sort.sortable": "Dá sa zoradiť",
+        "sort.ascending": "Zoradené podľa stĺpca {column} vzostupne",
+        "sort.descending": "Zoradené podľa stĺpca {column} zostupne",
         updated: "Naposledy upravené",
         "og.imageAlt": "Štefan Bartoš – lezenie, jachting, motorky, outdoor a IT",
 
@@ -123,6 +126,9 @@ const ui = {
         "lightbox.next": "Next image",
         "code.copy": "Copy code",
         "code.copied": "Copied",
+        "sort.sortable": "Sortable",
+        "sort.ascending": "Sorted by {column}, ascending",
+        "sort.descending": "Sorted by {column}, descending",
         updated: "Last updated",
         "og.imageAlt": "Štefan Bartoš – climbing, sailing, motorcycles, the outdoors and IT",
 

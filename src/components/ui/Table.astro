@@ -1,0 +1,142 @@
+---
+/**
+ * Wraps a Markdown table. A table wider than the screen scrolls sideways inside
+ * its own box, and visitors can sort it by the `sortable` columns. Without
+ * JavaScript it stays a plain table.
+ */
+import { localeFromPath, useTranslations } from "../../i18n/ui";
+
+interface Props {
+    /** Accessible name of the table's scrollable box, in the page's language. */
+    label: string;
+    /**
+     * Header texts of the columns to sort by, exactly as written in the table.
+     * They must hold numbers or UIAA grades.
+     */
+    sortable?: string[];
+}
+
+const { label, sortable = [] } = Astro.props;
+const t = useTranslations(localeFromPath(Astro.url.pathname));
+---
+
+<div
+    class="table"
+    data-sortable={sortable.length > 0 ? JSON.stringify(sortable) : undefined}
+    data-ascending={t("sort.ascending")}
+    data-descending={t("sort.descending")}
+>
+    <div class="table-scroll" role="region" aria-label={label} tabindex="0">
+        <slot />
+    </div>
+    {sortable.length > 0 && (
+        <>
+            <template>
+                <button type="button" aria-description={t("sort.sortable")}>
+                    <svg viewBox="0 0 8 12" aria-hidden="true">
+                        <path class="sort-up" d="M4 1l3 4H1z" />
+                        <path class="sort-down" d="M4 11L1 7h6z" />
+                    </svg>
+                </button>
+            </template>
+            <p class="visually-hidden" role="status" />
+        </>
+    )}
+</div>
+
+<script>
+    import type { SortDirection } from "../../utils/sort";
+    import { sortByValue } from "../../utils/sort";
+
+    function makeSortable(wrapper: HTMLElement) {
+        const table = wrapper.querySelector("table");
+        const body = table?.tBodies[0];
+        const headers = [...(table?.tHead?.rows[0]?.cells ?? [])];
+        const template = wrapper.querySelector("template")?.content.firstElementChild;
+        const status = wrapper.querySelector<HTMLElement>("[role='status']");
+        if (!body || !template || !status) {
+            return;
+        }
+
+        const sortBy = (header: HTMLTableCellElement, name: string) => {
+            const direction: SortDirection =
+                header.ariaSort === "ascending" ? "descending" : "ascending";
+            for (const other of headers) {
+                other.removeAttribute("aria-sort");
+            }
+            header.setAttribute("aria-sort", direction);
+            const getText = (row: HTMLTableRowElement) =>
+                row.cells[header.cellIndex]?.textContent ?? "";
+            body.append(...sortByValue([...body.rows], getText, direction));
+            status.textContent = (wrapper.dataset[direction] ?? "").replace("{column}", name);
+        };
+
+        const columns = JSON.parse(wrapper.dataset.sortable ?? "[]") as string[];
+        for (const header of headers) {
+            const name = header.textContent?.trim() ?? "";
+            if (columns.includes(name)) {
+                const button = template.cloneNode(true) as HTMLButtonElement;
+                button.prepend(name);
+                button.addEventListener("click", () => sortBy(header, name));
+                header.replaceChildren(button);
+            }
+        }
+    }
+
+    for (const wrapper of document.querySelectorAll<HTMLElement>(".table[data-sortable]")) {
+        makeSortable(wrapper);
+    }
+</script>
+
+<!-- :global(): the table comes from Markdown and the script adds the buttons. -->
+<style>
+    .table-scroll {
+        overflow-x: auto;
+    }
+    .table-scroll:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+    @media (max-width: 480px) {
+        .table :global(:is(th, td)) {
+            padding-inline: 0.5rem;
+        }
+    }
+    .table :global(th:has(> button)) {
+        padding-block: 0;
+    }
+    .table :global(th > button) {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+        /* The icon sits in the cell's side padding, so it doesn't widen the column. */
+        margin-inline-end: -0.5rem;
+        padding: 0.55rem 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+    }
+    .table :global(th > button:hover) {
+        color: var(--accent);
+    }
+    .table :global(th > button:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+    .table :global(th svg) {
+        flex: none;
+        width: 0.5rem;
+        height: 0.75rem;
+        fill: var(--ink-soft);
+    }
+    .table :global(th[aria-sort] svg) {
+        fill: var(--accent);
+    }
+    .table :global(th[aria-sort="ascending"] .sort-down),
+    .table :global(th[aria-sort="descending"] .sort-up) {
+        visibility: hidden;
+    }
+</style>
