@@ -8,7 +8,10 @@ summary:
   en: A December ski touring loop from Trangoška via Chata M. R. Štefánika, Ďumbier and Chopok, skiing down to Srdiečko.
 ---
 
+import Button from "../components/ui/Button.astro";
 import Img from "../components/ui/Img.astro";
+import MapyEmbed from "../components/ui/MapyEmbed.astro";
+import gpxUrl from "../assets/gpx/skialp-dumbier-chopok.gpx?url";
 import img_dvojkriz from "../assets/images/skialp-dumbier-chopok-dvojkriz.jpg";
 import img_hreben_konske from "../assets/images/skialp-dumbier-chopok-hreben-konske.jpg";
 import img_liptovska_mara from "../assets/images/skialp-dumbier-chopok-liptovska-mara.jpg";
@@ -25,6 +28,7 @@ M. R. Štefánika na Ďumbier, po hrebeni na Chopok a po čiernej zjazdovke dole
 
 - **Parkovanie:** Trangoška
 - **Trasa:** Trangoška – Chata M. R. Štefánika – Ďumbier – Chopok – Srdiečko – Trangoška
+- **Dĺžka:** približne 10 km a 1 080 m stúpania po Srdiečko, bez návratu pešo na Trangošku
 - **Čas:** 3 h 45 min od zaparkovania (12:30) po návrat k autu (16:15)
 
 ## Výstup na Ďumbier
@@ -77,3 +81,19 @@ južnej strane ležala pod hrebeňom inverzia, na severnej bolo vidieť Liptovsk
 
 Z Chopku (2 024 m) som zlyžoval po čiernej zjazdovke až na Srdiečko. Odtiaľ som sa vrátil pešo na
 Trangošku k autu.
+
+## Trasa
+
+Mapa aj GPX vedú z Trangošky po Srdiečko.
+
+<MapyEmbed
+  url="https://mapy.com/s/hezekobebu"
+  title="Zimná mapa skialpovej trasy z Trangošky cez Ďumbier a Chopok na Srdiečko"
+/>
+
+<Button
+  href={gpxUrl}
+  download="skialp-dumbier-chopok.gpx"
+  icon="download"
+  label="Stiahnuť trasu (GPX)"
+/>
