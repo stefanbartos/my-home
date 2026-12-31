@@ -147,18 +147,14 @@ const firstCover = posts.findIndex((post) => post.cover !== undefined);
     }
     .post-item {
         display: grid;
-        grid-template-columns: 1fr auto;
+        grid-template-columns: 208px 1fr auto;
         align-items: center;
-        gap: 0.9rem 1.5rem;
+        column-gap: 1.5rem;
         padding: 1.4rem 0.75rem;
         margin: 0 -0.75rem;
         border-radius: 8px;
         text-decoration: none;
         transition: background 0.15s;
-    }
-    /* On phones the cover is a banner above the text. Its root is in PostCover.astro. */
-    .post-item > :global(.cover) {
-        grid-column: 1 / -1;
     }
     .post-text {
         display: grid;
@@ -200,13 +196,15 @@ const firstCover = posts.findIndex((post) => post.cover !== undefined);
         color: var(--accent);
         transform: translateX(4px);
     }
-    /* On wider screens the cover sits beside the text. */
-    @media (min-width: 640px) {
+    /* On phones the text needs the arrow's space. */
+    @media (max-width: 639.98px) {
         .post-item {
-            grid-template-columns: 208px 1fr auto;
+            grid-template-columns: 96px 1fr;
+            align-items: start;
+            column-gap: 1rem;
         }
-        .post-item > :global(.cover) {
-            grid-column: auto;
+        .post-arrow {
+            display: none;
         }
     }
 

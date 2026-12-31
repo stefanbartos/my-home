@@ -23,11 +23,11 @@ const { image, seed, priority = false } = Astro.props;
         <Picture
             src={image}
             alt=""
-            width={720}
-            height={480}
+            width={416}
+            height={277}
             fit="cover"
-            widths={[208, 416, 720]}
-            sizes="(min-width: 640px) 208px, calc(100vw - 32px)"
+            widths={[208, 288, 416]}
+            sizes="(min-width: 640px) 208px, 144px"
             formats={["avif", "webp"]}
             quality={45}
             loading={priority ? "eager" : "lazy"}
@@ -40,10 +40,11 @@ const { image, seed, priority = false } = Astro.props;
 </span>
 
 <style>
+    /* A 96px square on phones, cropped from the 144px wide (3:2) image. */
     .cover {
         display: block;
         overflow: hidden;
-        aspect-ratio: 2 / 1;
+        aspect-ratio: 1;
         border-radius: 8px;
         background: var(--bg-raised);
     }
@@ -58,12 +59,6 @@ const { image, seed, priority = false } = Astro.props;
     }
     .placeholder {
         border: 1px solid var(--line);
-    }
-    /* On phones the cover is a full-width banner, where an empty one only takes up space. */
-    @media (max-width: 639.98px) {
-        .placeholder {
-            display: none;
-        }
     }
     @media (min-width: 640px) {
         .cover {
