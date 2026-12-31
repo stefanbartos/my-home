@@ -16,6 +16,7 @@ Work these out from the request and ask only for what's missing:
 - **Title:** in the content language, with diacritics.
 - **Summary:** one sentence in Slovak (`summary.sk`) and one in English (`summary.en`), in both cases regardless of `lang`.
 - **Table of contents:** add `toc: true` for long reference pages with many `##` sections (like `sci.mdx`). Leave it out for short pages and blog-style posts.
+- **Cover:** if the page has photos, add `cover: <file name in src/assets/images/>` with the one that works best cropped to a landscape thumbnail. The home page list shows it.
 
 ## 2. Pick the file type
 
