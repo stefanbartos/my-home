@@ -11,9 +11,9 @@ summary:
 
 # Prelezené cesty
 
-| Cesta             | Oblasť                                     | Obtiažnosť (UIAA) |
-| ----------------- | ------------------------------------------ | ----------------- |
-| Anderls Neubeginn | [Berchtesgaden](../lezenie-berchtesgaden/) | III+              |
-| Logic Line        | [Berchtesgaden](../lezenie-berchtesgaden/) | IV+               |
-| Pfriem            | [Berchtesgaden](../lezenie-berchtesgaden/) | VI-               |
-| Eisbärtour        | [Berchtesgaden](../lezenie-berchtesgaden/) | V                 |
+| Cesta             | Oblasť                                     | UIAA | Rok  |
+| ----------------- | ------------------------------------------ | ---- | ---- |
+| Anderls Neubeginn | [Berchtesgaden](../lezenie-berchtesgaden/) | III+ | 2026 |
+| Logic Line        | [Berchtesgaden](../lezenie-berchtesgaden/) | IV+  | 2026 |
+| Pfriem            | [Berchtesgaden](../lezenie-berchtesgaden/) | VI-  | 2026 |
+| Eisbärtour        | [Berchtesgaden](../lezenie-berchtesgaden/) | V    | 2026 |

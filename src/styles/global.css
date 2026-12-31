@@ -284,6 +284,12 @@ h4 {
     border-bottom: 1px solid var(--line);
     text-align: left;
 }
+@media (max-width: 480px) {
+    .prose th,
+    .prose td {
+        padding-inline: 0.5rem;
+    }
+}
 .prose th {
     font-family: var(--font-display);
     font-weight: 600;
