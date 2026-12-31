@@ -1,4 +1,5 @@
 ---
+import PostCover from "./PostCover.astro";
 import Topo from "./Topo.astro";
 import type { Locale } from "../i18n/ui";
 import { languageName, useTranslations } from "../i18n/ui";
@@ -12,6 +13,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = useTranslations(locale);
 const posts = getPosts(locale);
+const firstCover = posts.findIndex((post) => post.cover !== undefined);
 ---
 
 <section class="hero">
@@ -29,22 +31,29 @@ const posts = getPosts(locale);
         <h2 id="posts-title">{t("posts.title")}</h2>
     </header>
     <ul class="post-list">
-        {posts.map((post) => (
+        {posts.map((post, index) => (
             <li>
                 <a class="post-item" href={post.href} hreflang={post.lang}>
-                    <span class="post-title" lang={post.lang}>
-                        {post.title}
-                    </span>
-                    {post.summary[locale] && (
-                        <span class="post-summary">{post.summary[locale]}</span>
-                    )}
-                    <span class="post-meta">
-                        <time datetime={isoDate(post.updated)}>
-                            {t("updated")} {formatDate(locale, post.updated)}
-                        </time>
-                        {post.lang !== locale && (
-                            <span class="post-lang">{languageName(locale, post.lang)}</span>
+                    <PostCover
+                        image={post.cover}
+                        seed={index + 1}
+                        priority={index === firstCover}
+                    />
+                    <span class="post-text">
+                        <span class="post-title" lang={post.lang}>
+                            {post.title}
+                        </span>
+                        {post.summary[locale] && (
+                            <span class="post-summary">{post.summary[locale]}</span>
                         )}
+                        <span class="post-meta">
+                            <time datetime={isoDate(post.updated)}>
+                                {t("updated")} {formatDate(locale, post.updated)}
+                            </time>
+                            {post.lang !== locale && (
+                                <span class="post-lang">{languageName(locale, post.lang)}</span>
+                            )}
+                        </span>
                     </span>
                     <span class="post-arrow" aria-hidden="true">
                         →
@@ -139,16 +148,21 @@ const posts = getPosts(locale);
     .post-item {
         display: grid;
         grid-template-columns: 1fr auto;
-        column-gap: 2rem;
-        row-gap: 0.3rem;
+        align-items: center;
+        gap: 0.9rem 1.5rem;
         padding: 1.4rem 0.75rem;
         margin: 0 -0.75rem;
         border-radius: 8px;
         text-decoration: none;
         transition: background 0.15s;
     }
-    .post-item > * {
-        grid-column: 1;
+    /* On phones the cover is a banner above the text. Its root is in PostCover.astro. */
+    .post-item > :global(.cover) {
+        grid-column: 1 / -1;
+    }
+    .post-text {
+        display: grid;
+        row-gap: 0.3rem;
     }
     .post-item:hover {
         color: inherit;
@@ -175,11 +189,7 @@ const posts = getPosts(locale);
         color: var(--ink-soft);
         font-size: 0.8rem;
     }
-    /* .post-item in front so this beats .post-item > * above. */
-    .post-item .post-arrow {
-        grid-column: 2;
-        grid-row: 1 / span 3;
-        align-self: center;
+    .post-arrow {
         color: var(--ink-soft);
         font-size: 1.25rem;
         transition:
@@ -189,6 +199,15 @@ const posts = getPosts(locale);
     .post-item:hover .post-arrow {
         color: var(--accent);
         transform: translateX(4px);
+    }
+    /* On wider screens the cover sits beside the text. */
+    @media (min-width: 640px) {
+        .post-item {
+            grid-template-columns: 208px 1fr auto;
+        }
+        .post-item > :global(.cover) {
+            grid-column: auto;
+        }
     }
 
     .about-card {
