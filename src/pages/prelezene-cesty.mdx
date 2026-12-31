@@ -9,7 +9,11 @@ summary:
   en: A list of the climbing routes I have done so far.
 ---
 
+import SortableTable from "../components/ui/SortableTable.astro";
+
 # Prelezené cesty
+
+<SortableTable columns={["UIAA", "Rok"]}>
 
 | Cesta             | Oblasť                                     | UIAA | Rok  |
 | ----------------- | ------------------------------------------ | ---- | ---- |
@@ -17,3 +21,5 @@ summary:
 | Logic Line        | [Berchtesgaden](../lezenie-berchtesgaden/) | IV+  | 2026 |
 | Pfriem            | [Berchtesgaden](../lezenie-berchtesgaden/) | VI-  | 2026 |
 | Eisbärtour        | [Berchtesgaden](../lezenie-berchtesgaden/) | V    | 2026 |
+
+</SortableTable>
