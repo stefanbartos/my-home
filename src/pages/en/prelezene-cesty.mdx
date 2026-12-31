@@ -9,11 +9,11 @@ summary:
   en: A list of the climbing routes I have done so far.
 ---
 
-import SortableTable from "../../components/ui/SortableTable.astro";
+import Table from "../../components/ui/Table.astro";
 
 # Climbed routes
 
-<SortableTable columns={["UIAA", "Year"]}>
+<Table label="Climbed routes" sortable={["UIAA", "Year"]}>
 
 | Route             | Area                                          | UIAA | Year |
 | ----------------- | --------------------------------------------- | ---- | ---- |
@@ -22,4 +22,4 @@ import SortableTable from "../../components/ui/SortableTable.astro";
 | Pfriem            | [Berchtesgaden](../../lezenie-berchtesgaden/) | VI-  | 2026 |
 | Eisbärtour        | [Berchtesgaden](../../lezenie-berchtesgaden/) | V    | 2026 |
 
-</SortableTable>
+</Table>
