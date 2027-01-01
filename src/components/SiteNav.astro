@@ -64,10 +64,10 @@ const currentPath = Astro.url.pathname;
 <script>
     import { isApplePlatform, isSearchShortcut } from "../utils/shortcut";
 
-    // ⌘K / Ctrl+K opens the search page, or focuses the field when already there.
-    const FIELD_ID = "search-query";
+    // ⌘K / Ctrl+K opens the search page, which focuses its field (Search.astro),
+    // or focuses the field when already there.
     const link = document.querySelector<HTMLAnchorElement>(".search-link");
-    const field = document.querySelector<HTMLInputElement>(`#${FIELD_ID}`);
+    const field = document.querySelector<HTMLInputElement>("#search-query");
 
     if (link) {
         const apple = isApplePlatform(navigator.platform);
@@ -88,14 +88,9 @@ const currentPath = Astro.url.pathname;
                 field.focus();
                 field.select();
             } else {
-                location.assign(`${link.href}#${FIELD_ID}`);
+                location.assign(link.href);
             }
         });
-    }
-
-    // Opened with the shortcut: not every browser focuses the field a #hash points to.
-    if (location.hash === `#${FIELD_ID}`) {
-        field?.focus();
     }
 </script>
 
