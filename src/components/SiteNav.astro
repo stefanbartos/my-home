@@ -61,6 +61,39 @@ const currentPath = Astro.url.pathname;
     </ul>
 </nav>
 
+<script>
+    import { isApplePlatform, isSearchShortcut } from "../utils/shortcut";
+
+    // ⌘K / Ctrl+K opens the search page, which focuses its field (Search.astro),
+    // or focuses the field when already there.
+    const link = document.querySelector<HTMLAnchorElement>(".search-link");
+    const field = document.querySelector<HTMLInputElement>("#search-query");
+
+    if (link) {
+        const apple = isApplePlatform(navigator.platform);
+        // Added here, because the shortcut depends on the platform and needs JavaScript.
+        link.title += apple ? " (⌘K)" : " (Ctrl+K)";
+        link.setAttribute("aria-keyshortcuts", apple ? "Meta+K" : "Control+K");
+
+        document.addEventListener("keydown", (event) => {
+            if (!isSearchShortcut(event, apple)) {
+                return;
+            }
+            // Ctrl+K also focuses the address or search bar in some browsers.
+            event.preventDefault();
+            if (event.repeat) {
+                return;
+            }
+            if (field) {
+                field.focus();
+                field.select();
+            } else {
+                location.assign(link.href);
+            }
+        });
+    }
+</script>
+
 <style>
     ul {
         display: flex;
